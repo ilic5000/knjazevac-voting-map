@@ -32,6 +32,14 @@ An interactive map showing which streets, houses and villages in the municipalit
 
 Open `index.html` in a browser. There is nothing to install or build. To put it online, upload the folder to any static host, such as Netlify.
 
+## Make one for another municipality
+
+1. Fork this repository and open it in Claude Code.
+2. Provide your municipality's decision on polling stations (a PDF, a scan or photos of every page).
+3. Write: "Build the map for this municipality, following SKILL.md".
+
+The whole process is described in [SKILL.md](SKILL.md). Always compare the result with the decision before publishing.
+
 ## What it is based on
 
 - **Polling stations:** the [Knjaževac Municipal Election Commission's decision of 4 December 2026 (PDF, in Serbian)](Odluka%20o%20BM%20dec2026.pdf) (no. 005322343 2026 05261 001 000 013 005) for the presidential election on 27 December 2026. Commission decisions are listed on the [Republic Electoral Commission's documents page](https://www.rik.parlament.gov.rs/dokumenta/41985): filter by "Председнички 2026" and Књажевац.
@@ -42,3 +50,7 @@ Open `index.html` in a browser. There is nothing to install or build. To put it 
 ## Please note
 
 This map is unofficial and may contain mistakes. Some houses have no address in OpenStreetMap, and the shaded areas in the town, Trgovište and Vasilj are estimates. If the map disagrees with the official decision or the voter register, they are right.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The map data (`map-data.js`) comes from OpenStreetMap and is under the [ODbL](https://opendatacommons.org/licenses/odbl/). Leaflet and the Onest font have their own licences in `assets`.

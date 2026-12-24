@@ -85,7 +85,7 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 <section id="side" data-a="side">
 <div class="lang" role="group" aria-label="Језик / Language"><button data-l="sr" lang="sr">Ћирилица</button><button data-l="sr-Latn" lang="sr-Latn">Latinica</button><button data-l="en" lang="en">English</button></div>
 <h1 data-t="h1">Ко где гласа у Књажевцу</h1>
-<p data-t="intro">Свих 65 бирачких места у општини. Кликните на кућу, улицу или село, или их потражите.</p>
+<p data-t="intro">Кликните на кућу, улицу или село, или их потражите.</p>
 <div class="find"><input id="q" type="search" autocomplete="off" placeholder="Улица, село или бирачко место"><div id="hits"></div></div>
 <section class="vis" data-a="visits"><h2><span data-t="visits">Кућне посете</span> <span id="vn"></span></h2>
 <p id="vhint" data-t="vhint">Потражите адресу или кликните на кућу, па изаберите „Додај за посету”.</p>
@@ -110,7 +110,9 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 <script src="map-data.js"></script>
 <script>
 {
-// Stations, places, streets and houses all come from map-data.js.
+// Everything about the municipality comes from map-data.js, made by tools/build.py. See SKILL.md.
+const CFG=((window.MAP_DATA||[]).find(r=>r[0]==='config')||[])[1]||{main:'',n:0,base:[44,21],town_stations:[],home:[[42.2,18.8],[46.2,23]],town:[[42.2,18.8],[46.2,23]],rivers:[],examples:[],storage:'',text:{}};
+const[BLA,BLO]=CFG.base,TOWNST=new Set(CFG.town_stations),SK=k=>CFG.storage+k;
 const ST={},PLC=[];let K=[];const $=i=>document.getElementById(i);
 const TR={а:'a',б:'b',в:'v',г:'g',д:'d',ђ:'đ',е:'e',ж:'ž',з:'z',и:'i',ј:'j',к:'k',л:'l',љ:'lj',м:'m',н:'n',њ:'nj',о:'o',п:'p',р:'r',с:'s',т:'t',ћ:'ć',у:'u',ф:'f',х:'h',ц:'c',ч:'č',џ:'dž',ш:'š'};
 const latin=s=>String(s).replace(/[Ѐ-ӿ]/g,c=>{const l=c.toLowerCase(),t=TR[l]||c;return c===l?t:t[0].toUpperCase()+t.slice(1)});
@@ -118,32 +120,33 @@ const norm=s=>latin(s).toLowerCase().replace(/đ/g,'d').normalize('NFD').replace
 // ---- languages: Serbian text is written in Cyrillic and turned into Latin when needed ----
 const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 const span=o=>o.length>3?o[0]+'–'+o[o.length-1]:o.join(', ');
-const TX={sr:{title:'Бирачка места у Књажевцу – мапа',h1:'Ко где гласа у Књажевцу',intro:'Свих 65 бирачких места у општини. Кликните на кућу, улицу или село, или их потражите.',
+const TX={sr:{title:'Бирачка места – мапа',h1:'Ко где гласа',intro:()=>pl(CFG.n,`Сва бирачка места у општини (${CFG.n}).`,`Сва ${CFG.n} бирачка места у општини.`,`Свих ${CFG.n} бирачких места у општини.`)+' Кликните на кућу, улицу или село, или их потражите.',
  ph:'Улица, село или бирачко место',find:'Претрага: улица и број, село или број бирачког места',side:'Бирачка места и улице',map:'Мапа',close:'Затвори',zin:'Увећај',zout:'Умањи',
  shade:'Обоји подручја',zall:'Цела општина',ztown:'Град',on:'Прикажи све',off:'Сакриј све',load:'Учитавање мапе…',fail:'Подаци мапе нису учитани. Освежите страницу и покушајте поново.',osm:'Отвори на OpenStreetMap-у',by:'сарадници',
- n1:'Извор: одлука Општинске изборне комисије Књажевац од 4. децембра 2026. Ова мапа није званична. Ако се разликује од одлуке или бирачког списка, важе одлука и бирачки списак.',
- n2:'Границе села су преузете са OpenStreetMap-а. У граду, Трговишту и Васиљу, који су подељени на више бирачких места, обојена подручја су процена направљена око кућа.',
+ n1:'Ова мапа није званична. Ако се разликује од одлуке изборне комисије или бирачког списка, важе одлука и бирачки списак.',
+ n2:'Границе насеља су преузете са OpenStreetMap-а. У насељима која су подељена на више бирачких места, обојена подручја су процена направљена око кућа.',
  n3:'Сиве куће немају адресу на OpenStreetMap-у, или их одлука не наводи. Број кућа је број адреса, а не бирача.',
- town:'Град, бирачка места 1–20',vils:'Села, бирачка места 21–65',st:k=>'Бирачко место '+k,tip:o=>'бирачко место '+span(o),nums:r=>'бројеви '+r,onmap:c=>c+' '+pl(c,'кућни број','кућна броја','кућних бројева')+' на мапи',
+ town:s=>'Град, бирачка места '+s,vils:s=>'Села, бирачка места '+s,st:k=>'Бирачко место '+k,tip:o=>'бирачко место '+span(o),nums:r=>'бројеви '+r,onmap:c=>c+' '+pl(c,'кућни број','кућна броја','кућних бројева')+' на мапи',
  visits:'Кућне посете',vhint:'Потражите адресу или кликните на кућу, па изаберите „Додај за посету”.',many:'Унеси више адреса',drop:'Постави пин ручно',addAll:'Додај',cancel:'Откажи',vfit:'Прикажи посете',copy:'Копирај листу',copied:'Копирано',vclear:'Уклони све пинове',sure:'Уклонити све пинове и адресе са листе? То не може да се врати.',yes:'Да, уклони све',
- vpriv:'Листа се чува у овом прегледачу и биће ту када поново отворите мапу. Други посетиоци сајта је не виде.',nosave:'Овај прегледач не чува податке. Листа ће нестати када затворите страницу.',manyPh:'Једна адреса у реду, на пример:\nПрвомајска 42\nТимочка 5, Минићево',
+ vpriv:'Листа се чува у овом прегледачу и биће ту када поново отворите мапу. Други посетиоци сајта је не виде.',nosave:'Овај прегледач не чува податке. Листа ће нестати када затворите страницу.',manyPh:()=>'Једна адреса у реду, на пример:\n'+CFG.examples.join('\n'),
  vaddOne:'Додај за посету',vrem:'Уклони са листе',vdone:'Посећено',vundo:'Није посећено',nav:'Навигација',note:'Напомена, нпр. спрат или време',addr:'Адреса',dropMsg:a=>'Кликните на мапу где се налази'+(a?': '+a:' адреса'),noHouse:'Тај број није пронађен на мапи.',noStr:'Улица није пронађена на мапи.',needNo:'Недостаје кућни број.',which:'Ова адреса постоји у више места. Изаберите:',skip:'Прескочи',place:'Постави на мапи',unk:'Бирачко место није утврђено',vcount:(d,n)=>`(посећено ${d} од ${n})`,already:'Већ је на листи.',pin:'Пин на мапи',already2:c=>c+' '+pl(c,'адреса је већ била','адресе су већ биле','адреса је већ било')+' на листи.',
  noStreet:'Ове улице нема у одлуци',dep:'Зависи од броја: ',depi:(r,k)=>r+' → бирачко место '+k,house:v=>'Кућа без адресе, '+v,out:'Кућа ван општине',byVil:'нема адресу на OpenStreetMap-у, бирачко место је одређено према селу',notCov:'Није обухваћена одлуком',noAddr:'OpenStreetMap нема улицу и број за ову кућу',noNum:'Одлука не наводи овај број',
  whole:'Цело село. ',split:o=>`Подељено по улицама између бирачких места ${o.length>3?span(o):o.join(' и ')}. Увећајте мапу и кликните на кућу.`,approx:'положај на мапи је приближан',zoomTo:k=>'Увећај бирачко место '+k,showSt:k=>'Прикажи бирачко место '+k+' на мапи',
  strs:n=>n+' '+pl(n,'улица','улице','улица'),hns:n=>n+' '+pl(n,'кућни број','кућна броја','кућних бројева'),nf:'Није пронађено на мапи',none:'Нема резултата на мапи',vil:'село',parts:'подељено на више бирачких места'},
-en:{title:'Knjaževac polling stations map',h1:'Who votes where in Knjaževac',intro:'All 65 polling stations in the municipality. Click a house, street or village, or search for one.',
+en:{title:'Polling stations map',h1:'Who votes where',intro:()=>`All ${CFG.n} polling stations in the municipality. Click a house, street or village, or search for one.`,
  ph:'Street, village or station',find:'Search street and number, village or station number',side:'Polling stations and streets',map:'Map',close:'Close',zin:'Zoom in',zout:'Zoom out',
  shade:'Shade areas',zall:'Whole area',ztown:'Town',on:'Show all',off:'Hide all',load:'Loading the map…',fail:'The map data did not load. Reload the page to try again.',osm:'Open in OpenStreetMap',by:'contributors',
- n1:"Source: the Knjaževac election commission's decision of 4 December 2026. This map is unofficial. If it disagrees with the decision or the voter register, they are right.",
- n2:'Village boundaries come from OpenStreetMap. In the town, Trgovište and Vasilj, which are split between stations, the shading is an estimate drawn around the houses.',
+ n1:"This map is unofficial. If it disagrees with the election commission's decision or the voter register, they are right.",
+ n2:'Settlement boundaries come from OpenStreetMap. In settlements split between stations, the shading is an estimate drawn around the houses.',
  n3:'Grey houses have no address in OpenStreetMap, or are not listed in the decision. House counts are address numbers, not voters.',
- town:'Town, stations 1 to 20',vils:'Villages, stations 21 to 65',st:k=>'Station '+k,tip:o=>(o.length>1?'stations ':'station ')+span(o),nums:r=>'numbers '+r,onmap:c=>c+(c>1?' house numbers':' house number')+' on the map',
+ town:s=>'Town, stations '+s,vils:s=>'Villages, stations '+s,st:k=>'Station '+k,tip:o=>(o.length>1?'stations ':'station ')+span(o),nums:r=>'numbers '+r,onmap:c=>c+(c>1?' house numbers':' house number')+' on the map',
  visits:'Home visits',vhint:'Search for an address or click a house, then choose "Add to visits".',many:'Enter several',drop:'Place pin by hand',addAll:'Add',cancel:'Cancel',vfit:'Show visits',copy:'Copy list',copied:'Copied',vclear:'Remove all pins',sure:'Remove all pins and addresses from the list? This cannot be undone.',yes:'Yes, remove all',
- vpriv:'The list is saved in this browser and will be here when you open the map again. Other visitors to the site cannot see it.',nosave:'This browser does not store data. The list will be gone when you close the page.',manyPh:'One address per line, for example:\nPrvomajska 42\nTimočka 5, Minićevo',
+ vpriv:'The list is saved in this browser and will be here when you open the map again. Other visitors to the site cannot see it.',nosave:'This browser does not store data. The list will be gone when you close the page.',manyPh:()=>'One address per line, for example:\n'+CFG.examples.map(latin).join('\n'),
  vaddOne:'Add to visits',vrem:'Remove from list',vdone:'Visited',vundo:'Not visited',nav:'Directions',note:'Note, e.g. floor or time',addr:'Address',dropMsg:a=>'Click the map where it is'+(a?': '+a:''),noHouse:'That number was not found on the map.',noStr:'The street was not found on the map.',needNo:'The house number is missing.',which:'This address exists in several places. Choose one:',skip:'Skip',place:'Place on map',unk:'Station not determined',vcount:(d,n)=>`(${d} of ${n} visited)`,already:'Already on the list.',pin:'Pin on the map',already2:c=>c+(c>1?' addresses were':' address was')+' already on the list.',
  noStreet:'This street is not in the decision',dep:'Depends on the number: ',depi:(r,k)=>r+' → station '+k,house:v=>'House in '+v,out:'House outside the municipality',byVil:'no address in OpenStreetMap, station taken from the village',notCov:'Not covered by the decision',noAddr:'OpenStreetMap has no street or number for it',noNum:'The decision does not list this number',
  whole:'The whole village. ',split:o=>`Split by street between stations ${o.length>3?o[0]+' to '+o[o.length-1]:o.join(' and ')}. Zoom in and click a house.`,approx:'pin position is approximate',zoomTo:k=>'Zoom to station '+k,showSt:k=>'Show station '+k+' on the map',
  strs:n=>n+(n>1?' streets':' street'),hns:n=>n+' house numbers',nf:'Not found on the map',none:'Nothing on the map with that name',vil:'village',parts:'split between stations'}};
+for(const l of['sr','en'])Object.assign(TX[l],(CFG.text||{})[l]);
 let lang='sr',lat=false,areas=true;
 const t_=(k,...a)=>{const v=TX[lang==='en'?'en':'sr'][k],s=typeof v==='function'?v(...a):v;return lang==='sr-Latn'?latin(s):s};const show={};
 const nm=s=>lat?latin(s):s;
@@ -154,29 +157,29 @@ dark:{bg:'#1b1f22',wood:'#22301f',park:'#263423',pitch:'#2b3b28',cemetery:'#2a30
 const mq=matchMedia('(prefers-color-scheme:dark)');
 const pal=()=>PAL[(document.documentElement.dataset.theme||(mq.matches?'dark':'light'))==='dark'?'dark':'light'];
 let P=pal();const col=st=>P.c[ST[st].c];
-const map=L.map('map',{minZoom:9,maxZoom:19,zoomControl:false,maxBounds:[[43.2,21.8],[43.86,22.9]],maxBoundsViscosity:.8,zoomSnap:.5,wheelPxPerZoomLevel:90});
+const map=L.map('map',{minZoom:9,maxZoom:19,zoomControl:false,maxBounds:L.latLngBounds(CFG.home).pad(.35),maxBoundsViscosity:.8,zoomSnap:.5,wheelPxPerZoomLevel:90});
 L.control.zoom({position:'topright'}).addTo(map);
 map.attributionControl.setPrefix('');
 let attr='';
-const HOME=[[43.335,22.035],[43.735,22.655]],TOWN=[[43.5555,22.2420],[43.5865,22.2830]];map.fitBounds(HOME);
+const HOME=CFG.home,TOWN=CFG.town;map.fitBounds(HOME);
 // reopen where the viewer left off
-try{const v=JSON.parse(localStorage.getItem('pogled')||'null');if(Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&v[2]>=9&&v[2]<=19&&map.options.maxBounds.contains([v[0],v[1]]))map.setView([v[0],v[1]],v[2],{animate:false})}catch(_){}
-map.on('moveend',()=>{const c=map.getCenter();try{localStorage.setItem('pogled',JSON.stringify([+c.lat.toFixed(6),+c.lng.toFixed(6),map.getZoom()]))}catch(_){}});
+try{const v=JSON.parse(localStorage.getItem(SK('pogled'))||'null');if(Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&v[2]>=9&&v[2]<=19&&map.options.maxBounds.contains([v[0],v[1]]))map.setView([v[0],v[1]],v[2],{animate:false})}catch(_){}
+map.on('moveend',()=>{const c=map.getCenter();try{localStorage.setItem(SK('pogled'),JSON.stringify([+c.lat.toFixed(6),+c.lng.toFixed(6),map.getZoom()]))}catch(_){}});
 // ---- data ----
 const Z=[],LN=[],R=[],B=[],PT=[],AR=[],BD=[],TAG=[],streets={};
 const mx=lo=>(lo+180)/360*256,my=la=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256};
-const pack=g=>{const n=g.length,o=new Float64Array(n);let x0=1e9,y0=1e9,x1=0,y1=0;for(let i=0;i<n;i+=2){const x=mx(22.2+g[i+1]/1e5),y=my(43.5+g[i]/1e5);o[i]=x;o[i+1]=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{g:o,bb:[x0,y0,x1,y1]}};
+const pack=g=>{const n=g.length,o=new Float64Array(n);let x0=1e9,y0=1e9,x1=0,y1=0;for(let i=0;i<n;i+=2){const x=mx(BLO+g[i+1]/1e5),y=my(BLA+g[i]/1e5);o[i]=x;o[i+1]=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{g:o,bb:[x0,y0,x1,y1]}};
 const undelta=g=>{const o=g.slice(0,2);for(let i=2;i<g.length;i++)o.push(g[i]+o[i-2]);return o};
 const LL=(x,y)=>map.unproject(L.point(x,y),0);
 const mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2];
 const street=(n,p)=>streets[p+'|'+n]||(streets[p+'|'+n]={n,p,ways:[],houses:[],key:norm(n),pk:p<0?'':norm(PLC[p].n)});
-const pt=(a,b)=>[43.5+a/1e5,22.2+b/1e5];
+const pt=(a,b)=>[BLA+a/1e5,BLO+b/1e5];
 const load=rows=>{for(const r of rows){const t=r[0];
- if(t==='places')r[1].forEach(p=>PLC.push({n:p[0],at:pt(...p[1]),x:mx(22.2+p[1][1]/1e5),y:my(43.5+p[1][0]/1e5),st:p[2],key:norm(p[0]),A:[]}));
+ if(t==='places')r[1].forEach(p=>PLC.push({n:p[0],at:pt(...p[1]),x:mx(BLO+p[1][1]/1e5),y:my(BLA+p[1][0]/1e5),st:p[2],key:norm(p[0]),A:[]}));
  else if(t==='stations'){r[1].forEach(s=>{ST[s[0]]={name:s[1],addr:s[2],at:pt(s[3][0],s[3][1]),ap:s[3][2],c:s[4],parts:s[5]};show[s[0]]=1});K=Object.keys(ST).map(Number)}
  else if(t==='area')for(const p of r[3]){const rs=p.map(g=>pack(undelta(g))),a={st:r[1],p:r[2],rs,bb:rs[0].bb};AR.push(a);PLC[r[2]].A.push(a)}
  else if(t==='border')BD.push({p:r[1],...pack(undelta(r[2]))});
- else if(t==='tag')TAG.push({st:r[1],i:r[2],x:mx(22.2+r[4]/1e5),y:my(43.5+r[3]/1e5)});
+ else if(t==='tag')TAG.push({st:r[1],i:r[2],x:mx(BLO+r[4]/1e5),y:my(BLA+r[3]/1e5)});
  else if(t==='z')Z.push({t:r[1],...pack(undelta(r[3]))});
  else if(t==='l')LN.push({t:r[1],n:r[2],...pack(undelta(r[3]))});
  else if(t==='r'){const f={h:r[1],n:r[2],p:r[3],st:r[4],...pack(undelta(r[5]))};R.push(f);if(f.n)(f.s=street(f.n,f.p)).ways.push(f)}
@@ -207,7 +210,7 @@ const labels=z=>{const id=z+'|'+lat+'|'+K.map(k=>show[k]?1:0).join('');if(cache[
    const x=(m[0]*2+a[0]+b[0])/4,y=(m[1]*2+a[1]+b[1])/4,C=Math.cos(r),S=Math.sin(r),pts=[];for(let u=-w/2+7;u<=w/2;u+=12)pts.push([x+u*C,y+u*S]);
    const bs=pts.map(p=>[p[0]-8,p[1]-8,p[0]+8,p[1]+8]);if(bs.some(busy))continue;
    bs.forEach(take);out.push({txt,x,y,r,w,big,riv});break}};
- if(z>=12)for(const n of['Бели Тимок','Трговишки Тимок','Сврљишки Тимок'])for(const l of rivers[n]||(rivers[n]=chains(LN.filter(l=>l.t==='river'&&l.n===n))))add(n,l,false,true);
+ if(z>=12)for(const n of CFG.rivers)for(const l of rivers[n]||(rivers[n]=chains(LN.filter(l=>l.t==='river'&&l.n===n))))add(n,l,false,true);
  if(z>=14){const S=Object.values(streets).filter(s=>s.ways.length).map(s=>({s,c:s.chains||(s.chains=chains(s.ways))})),L1=c=>c.reduce((a,l)=>Math.max(a,l.length),0);
  S.filter(o=>o.s.sts.length).sort((a,b)=>L1(b.c)-L1(a.c)).forEach(o=>o.c.forEach(l=>add(o.s.n,l,true)));
  if(z>=16)S.filter(o=>!o.s.sts.length).forEach(o=>o.c.forEach(l=>add(o.s.n,l,false)))}
@@ -275,8 +278,8 @@ if(matchMedia('(hover:hover)').matches){map.on('mousemove',e=>{cancelAnimationFr
 $('x').onclick=clear;
 // ---- home visits: kept in this browser only (localStorage), never sent anywhere ----
 let V=[],miss=[],placing=null,kept=true;const vpins=L.layerGroup().addTo(map);
-const vsave=()=>{try{localStorage.setItem('kucne-posete',JSON.stringify(V));kept=true}catch(_){kept=false}const p=$('vpriv');p.dataset.t=kept?'vpriv':'nosave';p.textContent=t_(p.dataset.t)};
-const vload=()=>{try{const a=JSON.parse(localStorage.getItem('kucne-posete')||'[]');if(Array.isArray(a))V=a.filter(v=>v&&Number.isFinite(v.la)&&Number.isFinite(v.lo)&&Number.isInteger(v.k)).map(v=>({...v,st:ST[v.st]?v.st:0}))}catch(_){}};
+const vsave=()=>{try{localStorage.setItem(SK('kucne-posete'),JSON.stringify(V));kept=true}catch(_){kept=false}const p=$('vpriv');p.dataset.t=kept?'vpriv':'nosave';p.textContent=t_(p.dataset.t)};
+const vload=()=>{try{const a=JSON.parse(localStorage.getItem(SK('kucne-posete'))||'[]');if(Array.isArray(a))V=a.filter(v=>v&&Number.isFinite(v.la)&&Number.isFinite(v.lo)&&Number.isInteger(v.k)).map(v=>({...v,st:ST[v.st]?v.st:0}))}catch(_){}};
 const vname=v=>v.n?nm(v.n)+' '+nm(v.h||'')+(v.p?', '+nm(v.p):''):v.t?nm(v.t):t_('pin')+(v.p?', '+nm(v.p):'');
 const hll=h=>{const m=mid(h.bb),l=LL(m[0],m[1]);return[+l.lat.toFixed(6),+l.lng.toFixed(6)]};
 const vof=h=>{const[a,o]=hll(h),p=h.p<0?'':PLC[h.p].n;return V.find(v=>h.n?v.n===h.n&&v.h===h.h&&v.p===p:!v.n&&Math.abs(v.la-a)<2e-6&&Math.abs(v.lo-o)<2e-6)};
@@ -292,7 +295,7 @@ const pickVisit=(v,fly)=>{clear();cur={x:v};const ll=L.latLng(v.la,v.lo);L.circl
 const vfit=()=>{if(V.length)map.fitBounds(L.latLngBounds(V.map(v=>[v.la,v.lo])),{padding:[60,70],maxZoom:17})};
 const drawVis=()=>{vsave();vpins.clearLayers();const box=$('vlist');box.replaceChildren();$('vn').textContent=V.length?t_('vcount',V.filter(v=>v.done).length,V.length):'';$('vhint').hidden=V.length>0;$('vtools').hidden=!V.length;$('vtext').placeholder=t_('manyPh');$('vtext').setAttribute('aria-label',t_('many'));if(!V.length)$('vsure').hidden=true;
  for(const v of V){const c=v.done?'#ffffff':'#ffd60a';L.marker([v.la,v.lo],{title:v.k+'. '+vname(v),alt:v.k+'. '+vname(v),riseOnHover:true,zIndexOffset:v.done?2000:4000,icon:L.divIcon({className:'vp',iconSize:[38,48],iconAnchor:[19,46],html:`<div><svg width="38" height="48" viewBox="0 0 38 48"><path d="M19 46C15 37 3 30 3 18.500a16 16 0 1 1 32 0C35 30 23 37 19 46z" fill="${c}" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg><span>${v.done?'✓':+v.k}</span></div>`})}).on('click',()=>{if(!placing)pickVisit(v)}).addTo(vpins)}
- for(const st of[...new Set(V.map(v=>v.st))].sort((a,b)=>(a||99)-(b||99))){const g=el('div','vg'+(st?' c'+ST[st].c:''));g.append(el('i','no'+(st?'':' none'),st||'–'),el('span','',st?nm(ST[st].name):t_('unk')));box.append(g);
+ for(const st of[...new Set(V.map(v=>v.st))].sort((a,b)=>(a||1e6)-(b||1e6))){const g=el('div','vg'+(st?' c'+ST[st].c:''));g.append(el('i','no'+(st?'':' none'),st||'–'),el('span','',st?nm(ST[st].name):t_('unk')));box.append(g);
   for(const v of V.filter(v=>v.st===st)){const d=el('div','vi'+(v.done?' done':'')),n=el('button','num',v.k),c=el('input'),x=el('button','rm','×'),go=()=>{pickVisit(v,true);toMap()};let t;n.onclick=go;n.setAttribute('aria-label',v.k+'. '+vname(v));
    if(v.n){t=el('button','t',vname(v));t.onclick=go}else{t=el('input','t');t.type='text';t.value=v.t||'';t.placeholder=t_('addr');t.setAttribute('aria-label',t_('addr'));t.id='va'+v.k;t.oninput=()=>{v.t=t.value;vsave()}}
    c.type='checkbox';c.checked=!!v.done;c.title=t_('vdone');c.setAttribute('aria-label',t_('vdone')+': '+vname(v));c.onchange=()=>vset(v,c.checked);x.title=t_('vrem');x.setAttribute('aria-label',t_('vrem')+': '+vname(v));x.onclick=()=>vdel(v);
@@ -308,7 +311,7 @@ const parse=raw=>{const ps=raw.split(/[|\t]/).map(s=>s.trim()),r={line:raw,raw:p
  const num=norm(m[2]+m[3]),seen=new Set;for(const s of e)for(const h of s.houses)if(norm(h.h).replace(/ /g,'')===num&&!seen.has(s.p)){seen.add(s.p);r.opts.push(h)}
  if(!r.opts.length)r.why='noHouse';else if(r.opts.length>1){const t=r.opts.find(h=>h.p===HP);if(t)r.opts=[t];else r.why='which'}return r};
 const custom=(r,ll)=>{const w=at(L.latLng(ll)),u=[...new Set((r.ss||[]).flatMap(s=>s.sts))];return vpush({t:r.raw||'',la:+(+ll[0]).toFixed(6),lo:+(+ll[1]).toFixed(6),p:w.p,st:w.st||(u.length===1?u[0]:0),note:r.note||'',done:r.done||0})};
-const drawMiss=(dup)=>{try{localStorage.setItem('kucne-posete-nereseno',JSON.stringify(miss.map(r=>r.line)))}catch(_){}const b=$('vmiss');b.replaceChildren();if(dup)b.append(el('p','',t_('already2',dup)));miss.forEach(r=>{const d=el('div','miss'),bs=el('div','btns');d.append(el('b','',r.raw),el('span','',t_(r.why)));const off=()=>{miss=miss.filter(x=>x!==r);drawMiss()};
+const drawMiss=(dup)=>{try{localStorage.setItem(SK('kucne-posete-nereseno'),JSON.stringify(miss.map(r=>r.line)))}catch(_){}const b=$('vmiss');b.replaceChildren();if(dup)b.append(el('p','',t_('already2',dup)));miss.forEach(r=>{const d=el('div','miss'),bs=el('div','btns');d.append(el('b','',r.raw),el('span','',t_(r.why)));const off=()=>{miss=miss.filter(x=>x!==r);drawMiss()};
   if(r.why==='which')r.opts.forEach(h=>{const q=el('button','',plc(h.p)+(h.st?' ('+h.st+')':''));q.onclick=()=>{if(!vof(h))vhouse(h,{note:r.note,done:r.done});off();drawVis();vfit()};bs.append(q)});
   else{const q=el('button','main',t_('place'));q.onclick=()=>{const s=r.ss[0];if(s){const b=bnd(s.ways.concat(s.houses));if(b.isValid())map.fitBounds(b,{padding:[50,60],maxZoom:17})}place({...r,off})};bs.append(q)}
   const k=el('button','',t_('skip'));k.onclick=off;bs.append(k);d.append(bs);b.append(d)})};
@@ -323,21 +326,23 @@ $('vdrop').onclick=()=>place({raw:''});$('dropx').onclick=unplace;$('vfit').oncl
 $('vcopy').onclick=()=>{const s=V.map(v=>[v.n?vname(v):(v.t||'').replace(/[|\r\n\t]/g,' '),(v.note||'').replace(/[|\r\n\t]/g,' '),v.done?'✓':'',v.n?'':`@${v.la},${v.lo}`].filter((x,i)=>!i||x).join(' | ')).join('\n'),b=$('vcopy'),ok=()=>{b.textContent=t_('copied');setTimeout(()=>b.textContent=t_('copy'),1800)},no=()=>{$('vmany').onclick();$('vtext').value=s;$('vtext').select()};try{navigator.clipboard.writeText(s).then(ok,no)}catch(_){no()}};
 $('vclear').onclick=()=>{$('vsure').hidden=false;$('vtools').hidden=true};$('vno').onclick=()=>{$('vsure').hidden=true;$('vtools').hidden=false};$('vyes').onclick=()=>{V=[];miss=[];$('vsure').hidden=true;if(cur&&cur.x)clear();drawMiss();drawVis();if(cur)again(cur)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)unplace()});
-addEventListener('storage',e=>{if(e.key==='kucne-posete'){vload();drawVis()}});
+addEventListener('storage',e=>{if(e.key===SK('kucne-posete')){vload();drawVis()}});
 // ---- side list ----
 const opened=new Set;
 const open=(k,scroll)=>{opened.add(k);const d=$('st'+k);if(!d)return;d.querySelector('.ls').hidden=false;d.querySelector('[aria-expanded]').setAttribute('aria-expanded','true');if(scroll&&innerWidth>760)d.scrollIntoView({block:'nearest'})};
 const toMap=()=>{if(innerWidth<=760)$('box').scrollIntoView({behavior:'smooth'})};
+const runs=a=>a.reduce((o,k)=>{const l=o[o.length-1];l&&l[1]===k-1?l[1]=k:o.push([k,k]);return o},[]).map(([a,b])=>a===b?a:a+'–'+b).join(', ');
 const drawList=()=>{const box=$('list');box.replaceChildren();const tot={};for(const s of Object.values(streets))for(const t of s.sts)tot[t]=(tot[t]||0)+count(s,t);
- for(const k of K){if(k===1)box.append(el('h2','',t_('town')));if(k===21)box.append(el('h2','',t_('vils')));
+ const G=[K.filter(k=>TOWNST.has(k)),K.filter(k=>!TOWNST.has(k))];
+ for(const k of G.flat()){G.forEach((g,i)=>{if(k===g[0])box.append(el('h2','',t_(i?'vils':'town',runs(g))))});const vil=!TOWNST.has(k);
  const s=ST[k],d=el('div','st c'+s.c+(show[k]?'':' off')),h=el('div','head'),n=el('button','no',k),t=el('button'),l=el('label'),c=el('input'),ls=el('div','ls');d.id='st'+k;
  n.setAttribute('aria-label',t_('zoomTo',k));n.onclick=()=>{pickSt(k,true);toMap()};
  const vs=s.parts.map(p=>plc(p[0])),ns=s.parts.reduce((a,p)=>a+p[1].length,0);
- t.append(el('b','',nm(s.name)),el('span','',nm(s.addr)),el('span','',(k>20?vs.join(', ')+' · ':t_('strs',ns)+', ')+t_('hns',tot[k]||0)));
+ t.append(el('b','',nm(s.name)),el('span','',nm(s.addr)),el('span','',(vil?vs.join(', ')+' · ':t_('strs',ns)+', ')+t_('hns',tot[k]||0)));
  t.setAttribute('aria-expanded',opened.has(k));ls.hidden=!opened.has(k);t.onclick=()=>{const o=ls.hidden;ls.hidden=!o;t.setAttribute('aria-expanded',o);o?opened.add(k):opened.delete(k)};
  c.type='checkbox';c.id='show'+k;c.checked=!!show[k];c.setAttribute('aria-label',t_('showSt',k));c.onchange=()=>{show[k]=c.checked;d.classList.toggle('off',!c.checked);redraw()};
  l.append(c);h.append(n,t,l);
- for(const[p,l]of s.parts){if(k>20){const b=el('button','pl',plc(p));b.dataset.k='v'+p;b.dataset.st=k;b.onclick=()=>{pickPlace(p,true);toMap()};ls.append(b)}
+ for(const[p,l]of s.parts){if(vil){const b=el('button','pl',plc(p));b.dataset.k='v'+p;b.dataset.st=k;b.onclick=()=>{pickPlace(p,true);toMap()};ls.append(b)}
  [...l].sort((a,b)=>/^Заселак/.test(a[0])-/^Заселак/.test(b[0])||a[0].localeCompare(b[0],'sr',{numeric:true})).forEach(([x,r])=>{const key=p+'|'+x,o=streets[key],txt=nm(x)+(r?' '+r:'');if(!o||!o.sts.includes(k)){const e=el('span','',txt);e.title=t_('nf');return ls.append(e)}
   const b=el('button','',txt);b.dataset.k=key;b.dataset.st=k;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(b.classList.contains('on'))return clear();pick(o,true,k);toMap()};ls.append(b)})}
  d.append(h,ls);box.append(d)}};
@@ -349,8 +354,9 @@ const find=()=>{const v=norm($('q').value),box=$('hits');box.replaceChildren();h
  const m=v.match(/^(.*\D)\s(\d+ ?[a-z]?)$/),nq=m?m[1].trim():v,hq=m?m[2].replace(' ',''):'';
  const rank=(s,q)=>s.key.startsWith(q)?0:s.key.includes(' '+q)?1:s.key.includes(q)?2:q.split(' ').every(w=>(' '+s.key+' '+s.pk).includes(' '+w))?3:9;
  const ss=q=>Object.values(streets).filter(s=>s.p>=0).map(s=>[rank(s,q)+(s.sts.length?0:.5)+(s.p===HP?0:.1),s]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].key.localeCompare(b[1].key)||a[1].pk.localeCompare(b[1].pk)).map(a=>a[1]);
- const sn=v.match(/^(?:stanica |station |bm |biracko mesto )?(\d\d?)$/);if(sn&&ST[sn[1]])hits.push({k:+sn[1]});
+ const sn=v.match(/^(?:stanica |station |bm |biracko mesto )?(\d{1,3})$/);if(sn&&ST[sn[1]])hits.push({k:+sn[1]});
  PLC.forEach((p,i)=>{if(p.key.startsWith(v)||p.key.includes(' '+v))hits.push({v:i})});
+ if($('q').value.includes(','))parse($('q').value).opts.forEach(h=>hits.push({h}));
  if(hq)for(const s of ss(nq)){const seen=new Set;s.houses.filter(h=>norm(h.h).replace(' ','').startsWith(hq)&&!seen.has(h.h)&&seen.add(h.h)).sort((a,b)=>norm(a.h).length-norm(b.h).length||(a.h<b.h?-1:1)).slice(0,4).forEach(h=>hits.push({h}))}
  ss(v).concat(hq&&!hits.length?ss(nq):[]).forEach(s=>hits.push({s}));hits=hits.slice(0,14);
  if(!hits.length)return box.append(el('p','',t_('none')));
@@ -361,21 +367,21 @@ const again=c=>{if(!c)return;if(c.x)return pickVisit(c.x);c.k?pickSt(c.k):c.h?pi
 $('q').oninput=find;$('q').onfocus=find;
 $('q').onkeydown=e=>{if(e.key==='Enter')go(hits[sel]);else if(e.key==='Escape')$('hits').replaceChildren();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;[...$('hits').children].forEach((b,i)=>b.classList.toggle('on',i===sel));$('hits').children[sel].scrollIntoView({block:'nearest'})}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))$('hits').replaceChildren()});
-$('area').onchange=e=>{areas=e.target.checked;try{localStorage.setItem('oboji-podrucja',areas?'1':'0')}catch(_){}redraw()};
-try{areas=localStorage.getItem('oboji-podrucja')!=='0'}catch(_){}
+$('area').onchange=e=>{areas=e.target.checked;try{localStorage.setItem(SK('oboji-podrucja'),areas?'1':'0')}catch(_){}redraw()};
+try{areas=localStorage.getItem(SK('oboji-podrucja'))!=='0'}catch(_){}
 $('area').checked=areas;
 const words=()=>{lat=lang!=='sr';document.documentElement.lang=lang;document.title=t_('title');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t_(e.dataset.t));document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',t_(e.dataset.a)));
  $('q').placeholder=t_('ph');$('q').setAttribute('aria-label',t_('find'));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  [['in','zin'],['out','zout']].forEach(([c,k])=>{const a=document.querySelector('.leaflet-control-zoom-'+c);a.title=t_(k);a.setAttribute('aria-label',t_(k))});
  if(attr)map.attributionControl.removeAttribution(attr);attr='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> '+t_('by');map.attributionControl.addAttribution(attr)};
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.lang=lang}catch(_){}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(SK('lang'),lang)}catch(_){}
  const c=cur;words();$('hits').replaceChildren();drawList();drawPins();drawVis();drawMiss();if(placing)$('dropt').textContent=t_('dropMsg',placing.raw||'');redraw();again(c)});
 const theme=()=>{redraw();again(cur)};
 mq.addEventListener('change',theme);const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-try{if(['sr','sr-Latn','en'].includes(localStorage.lang))lang=localStorage.lang}catch(_){}
+try{const l=localStorage.getItem(SK('lang'));if(['sr','sr-Latn','en'].includes(l))lang=l}catch(_){}
 words();
-(async()=>{try{if(!window.MAP_DATA)throw Error('map-data.js missing');load(window.MAP_DATA);window.MAP_DATA=null;HP=PLC.findIndex(p=>p.n==='Књажевац');await Promise.race([Promise.all(['500 13px Onest','600 13px Onest'].map(f=>document.fonts.load(f,'Ћа a'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
- vload();try{miss=JSON.parse(localStorage.getItem('kucne-posete-nereseno')||'[]').map(parse).filter(r=>r.why)}catch(_){miss=[]}drawVis();drawMiss();drawList();drawPins();P=pal();$('map').style.background=P.bg;tiles=new Tiles({minZoom:9,maxZoom:19,keepBuffer:3}).addTo(map);$('load').remove()}catch(e){$('load').textContent=t_('fail');console.error(e)}})();
+(async()=>{try{if(!window.MAP_DATA)throw Error('map-data.js missing');load(window.MAP_DATA);window.MAP_DATA=null;HP=PLC.findIndex(p=>p.n===CFG.main);await Promise.race([Promise.all(['500 13px Onest','600 13px Onest'].map(f=>document.fonts.load(f,'Ћа a'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+ vload();try{miss=JSON.parse(localStorage.getItem(SK('kucne-posete-nereseno'))||'[]').map(parse).filter(r=>r.why)}catch(_){miss=[]}drawVis();drawMiss();drawList();drawPins();P=pal();$('map').style.background=P.bg;tiles=new Tiles({minZoom:9,maxZoom:19,keepBuffer:3}).addTo(map);$('load').remove()}catch(e){$('load').textContent=t_('fail');console.error(e)}})();
 }
 </script>
 </body>
