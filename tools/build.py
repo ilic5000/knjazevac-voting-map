@@ -438,6 +438,7 @@ cfg = {
     # Visitors' lists live under this prefix. Two maps on one domain must not share it, and changing it on a live map loses people's lists.
     "storage": CFG["storage_prefix"] if CFG.get("storage_prefix") is not None and (CFG["storage_prefix"] or CFG["osm_relation"] == 2869101) else f"r{CFG['osm_relation']}-",
     "text": CFG["text"],
+    "author": CFG.get("author"),
 }
 rows = [["config", cfg], ["places", [[n, CENT[n], PLST[n]] for n in NAMES]],
         ["stations", [[k, nm, ad, at[k], COL[k],

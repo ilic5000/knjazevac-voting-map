@@ -50,6 +50,7 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 .ls button:hover{border-color:var(--c)}.ls button.on{background:var(--c);border-color:var(--c);color:var(--on)}
 .off .ls{opacity:.45}.ls[hidden]{display:none}.ls button.pl{border:0;background:var(--soft);font-weight:600;flex:1 0 100%}.ls button.pl.on{background:var(--c)}.ls span{padding:7px 4px;font-size:14px;line-height:1.25;color:var(--dim)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}.btns button{min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;cursor:pointer}.btns button:hover{border-color:var(--ink)}#hits small{display:block;color:var(--dim);font-size:13px;line-height:1.3}
+#by{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}#by[hidden]{display:none}#by span{flex:1 0 100%}#by a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600}
 #side .note{font-size:14px;border-top:1px solid var(--line);padding-top:14px;margin:0 0 10px}
 @media(max-width:760px){.lang button{min-height:44px}main{display:block;height:auto}#side{border:0;overflow:visible}main{display:flex;flex-direction:column}#box{order:-1;height:62vh;height:62svh}h1{font-size:28px}.ls button{min-height:44px}}
 #box{position:relative}
@@ -101,6 +102,7 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 <p class="note" data-t="n1">Извор: одлука Општинске изборне комисије Књажевац од 4. децембра 2026. Ова мапа није званична. Ако се разликује од одлуке или бирачког списка, важе одлука и бирачки списак.</p>
 <p class="note" data-t="n2">Границе села су преузете са OpenStreetMap-а. У граду, Трговишту и Васиљу, који су подељени на више бирачких места, обојена подручја су процена направљена око кућа.</p>
 <p class="note" data-t="n3">Сиве куће немају адресу на OpenStreetMap-у, или их одлука не наводи. Број кућа је број адреса, а не бирача.</p>
+<p class="note" id="by" hidden></p>
 </section>
 <section id="box" data-a="map"><div id="map"></div><div id="load" data-t="load">Учитавање мапе…</div>
 <div id="drop" role="status" hidden><span id="dropt"></span><button id="dropx" data-t="cancel">Откажи</button></div>
@@ -123,6 +125,7 @@ const span=o=>o.length>3?o[0]+'–'+o[o.length-1]:o.join(', ');
 const TX={sr:{title:'Бирачка места – мапа',h1:'Ко где гласа',intro:()=>pl(CFG.n,`Сва бирачка места у општини (${CFG.n}).`,`Сва ${CFG.n} бирачка места у општини.`,`Свих ${CFG.n} бирачких места у општини.`)+' Кликните на кућу, улицу или село, или их потражите.',
  ph:'Улица, село или бирачко место',find:'Претрага: улица и број, село или број бирачког места',side:'Бирачка места и улице',map:'Мапа',close:'Затвори',zin:'Увећај',zout:'Умањи',
  shade:'Обоји подручја',zall:'Цела општина',ztown:'Град',on:'Прикажи све',off:'Сакриј све',load:'Учитавање мапе…',fail:'Подаци мапе нису учитани. Освежите страницу и покушајте поново.',osm:'Отвори на OpenStreetMap-у',by:'сарадници',
+ author:'Аутор',
  n1:'Ова мапа није званична. Ако се разликује од одлуке изборне комисије или бирачког списка, важе одлука и бирачки списак.',
  n2:'Границе насеља су преузете са OpenStreetMap-а. У насељима која су подељена на више бирачких места, обојена подручја су процена направљена око кућа.',
  n3:'Сиве куће немају адресу на OpenStreetMap-у, или их одлука не наводи. Број кућа је број адреса, а не бирача.',
@@ -136,6 +139,7 @@ const TX={sr:{title:'Бирачка места – мапа',h1:'Ко где г�
 en:{title:'Polling stations map',h1:'Who votes where',intro:()=>`All ${CFG.n} polling stations in the municipality. Click a house, street or village, or search for one.`,
  ph:'Street, village or station',find:'Search street and number, village or station number',side:'Polling stations and streets',map:'Map',close:'Close',zin:'Zoom in',zout:'Zoom out',
  shade:'Shade areas',zall:'Whole area',ztown:'Town',on:'Show all',off:'Hide all',load:'Loading the map…',fail:'The map data did not load. Reload the page to try again.',osm:'Open in OpenStreetMap',by:'contributors',
+ author:'Author',
  n1:"This map is unofficial. If it disagrees with the election commission's decision or the voter register, they are right.",
  n2:'Settlement boundaries come from OpenStreetMap. In settlements split between stations, the shading is an estimate drawn around the houses.',
  n3:'Grey houses have no address in OpenStreetMap, or are not listed in the decision. House counts are address numbers, not voters.',
@@ -373,7 +377,9 @@ $('area').checked=areas;
 const words=()=>{lat=lang!=='sr';document.documentElement.lang=lang;document.title=t_('title');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t_(e.dataset.t));document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',t_(e.dataset.a)));
  $('q').placeholder=t_('ph');$('q').setAttribute('aria-label',t_('find'));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  [['in','zin'],['out','zout']].forEach(([c,k])=>{const a=document.querySelector('.leaflet-control-zoom-'+c);a.title=t_(k);a.setAttribute('aria-label',t_(k))});
- if(attr)map.attributionControl.removeAttribution(attr);attr='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> '+t_('by');map.attributionControl.addAttribution(attr)};
+ if(attr)map.attributionControl.removeAttribution(attr);attr='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> '+t_('by');const by=CFG.author,box=$('by'),link=([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener me';return a};box.hidden=!by;
+ if(by){const ls=Object.entries(by.links||{}).filter(l=>/^https:\/\//.test(l[1]));box.replaceChildren(el('span','',t_('author')+': '+nm(by.name)),...ls.map(link));if(ls[0])attr+=' · '+link([nm(by.name),ls[0][1]]).outerHTML}
+ map.attributionControl.addAttribution(attr)};
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem(SK('lang'),lang)}catch(_){}
  const c=cur;words();$('hits').replaceChildren();drawList();drawPins();drawVis();drawMiss();if(placing)$('dropt').textContent=t_('dropMsg',placing.raw||'');redraw();again(c)});
 const theme=()=>{redraw();again(cur)};

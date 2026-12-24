@@ -78,6 +78,7 @@ Optional, usually added after reading the report:
 
 | Key | Use |
 |---|---|
+| `author` | `{"name": "…", "links": {"GitHub": "https://…"}}`, shown at the bottom of the panel and in the map corner. Use the new owner's details, never the previous author's; leave it out to show nothing |
 | `street_aliases` | `{"name in OpenStreetMap": "name in the decision"}` when they differ |
 | `address_aliases` | The same for the street in a polling place's address |
 | `pins` | `{"3": [lat, lon]}` to place a polling place exactly |

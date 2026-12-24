@@ -1,6 +1,10 @@
 # Knjaževac voting map
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/38977f4a-9cc7-4cea-88c9-58610ef02709/deploy-status)](https://app.netlify.com/projects/knjazevac-biracka-mesta-teritorije/deploys)
+
 [Српски](README.md) | **English**
+
+**[Open the map](https://knjazevac-biracka-mesta-teritorije.netlify.app/)**
 
 An interactive map showing which streets, houses and villages in the municipality of Knjaževac, Serbia, belong to which of its 65 polling stations.
 
@@ -50,6 +54,10 @@ The whole process is described in [SKILL.md](SKILL.md). Always compare the resul
 ## Please note
 
 This map is unofficial and may contain mistakes. Some houses have no address in OpenStreetMap, and the shaded areas in the town, Trgovište and Vasilj are estimates. If the map disagrees with the official decision or the voter register, they are right.
+
+## Author
+
+Nenad Ilić: [GitHub](https://github.com/ilic5000) · [LinkedIn](https://www.linkedin.com/in/ilic5000) · [Instagram](https://www.instagram.com/ilic5000)
 
 ## Licence
 

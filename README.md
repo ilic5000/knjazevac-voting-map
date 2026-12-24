@@ -1,6 +1,10 @@
 # Бирачка места у Књажевцу
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/38977f4a-9cc7-4cea-88c9-58610ef02709/deploy-status)](https://app.netlify.com/projects/knjazevac-biracka-mesta-teritorije/deploys)
+
 **Српски** | [English](README.en.md)
+
+**[Отворите мапу](https://knjazevac-biracka-mesta-teritorije.netlify.app/)**
 
 Интерактивна мапа која показује које улице, куће и села у општини Књажевац припадају ком од 65 бирачких места.
 
@@ -50,6 +54,10 @@
 ## Напомена
 
 Ова мапа није званична и може да садржи грешке. Неке куће немају адресу на OpenStreetMap-у, а обојена подручја у граду, Трговишту и Васиљу су процена. Ако се мапа разликује од одлуке или бирачког списка, важе одлука и бирачки списак.
+
+## Аутор
+
+Ненад Илић: [GitHub](https://github.com/ilic5000) · [LinkedIn](https://www.linkedin.com/in/ilic5000) · [Instagram](https://www.instagram.com/ilic5000)
 
 ## Лиценца
 
