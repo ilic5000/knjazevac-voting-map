@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knjaževac polling stations map</title>
+<meta name="description" content="Interactive map of all 65 polling stations in the municipality of Knjaževac: which streets, houses and villages belong to which station. Unofficial.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181b);--ink:light-dark(#16191c,#eef0f1);--dim:light-dark(#565d63,#a7afb5);--line:light-dark(#d9dcde,#343a3f);--soft:light-dark(#f0f1f1,#22272b);--on:light-dark(#fff,#0c0f11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.c0{--c:light-dark(#c94f00,#ff8a3d)}.c1{--c:light-dark(#0062a8,#55b0f5)}.c2{--c:light-dark(#007a57,#35c997)}.c3{--c:light-dark(#7a3fb0,#bd93f5)}.c4{--c:light-dark(#b0122f,#ff7284)}.c5{--c:light-dark(#6f6a00,#d0c840)}.c6{--c:light-dark(#c02a86,#f584cc)}.c7{--c:light-dark(#74421a,#cfa074)}.c8{--c:light-dark(#00808a,#45ced6)}
+.no{background:var(--c);color:var(--on);font-weight:800;display:inline-grid;place-items:center;border-radius:4px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:360px minmax(0,1fr);height:100vh;height:100dvh}
+#side{overflow-y:auto;border-right:1px solid var(--line);padding:20px 18px 28px}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+#side>p{margin:0 0 16px;color:var(--dim);font-size:15px}
+.find{position:relative}
+#q{width:100%;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 14px}
+#q::placeholder{color:var(--dim);opacity:1}
+#hits{position:absolute;z-index:5;left:0;right:0;top:52px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px #0004;overflow:auto;max-height:60vh}
+#hits:empty{display:none}
+#hits button,#hits p{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;margin:0;padding:6px 12px;border:0;background:none;text-align:left}
+#hits button:hover,#hits button.on{background:var(--soft)}
+#hits .no{width:30px;height:24px;font-size:14px}#hits .none{background:var(--soft);color:var(--dim)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 12px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.opts input,.head input{width:20px;height:20px;accent-color:var(--c,var(--ink));margin:0;flex:none}
+.st{border-top:1px solid var(--line);padding:8px 0}
+#list h2{font-size:18px;margin:14px 0 8px;line-height:1.2}
+.head{display:grid;grid-template-columns:48px minmax(0,1fr) 36px;gap:10px;align-items:center}
+.head .no{width:48px;height:48px;font-size:22px;border:0;cursor:pointer;border-radius:8px}
+.head>button:nth-child(2){border:0;background:none;padding:4px 0;text-align:left;cursor:pointer;min-height:48px}.head b{display:block;line-height:1.25}.head b::after{content:' ▾';color:var(--dim)}.head [aria-expanded=true] b::after{content:' ▴'}.head span{display:block;font-size:14px;color:var(--dim);line-height:1.35}
+.head label{display:grid;place-items:center;height:44px;cursor:pointer}
+.ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ls button{min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:14px;line-height:1.25;text-align:left;cursor:pointer}
+.ls button:hover{border-color:var(--c)}.ls button.on{background:var(--c);border-color:var(--c);color:var(--on)}
+.off .ls{opacity:.45}.ls[hidden]{display:none}.ls button.pl{border:0;background:var(--soft);font-weight:600;flex:1 0 100%}.ls button.pl.on{background:var(--c)}.ls span{padding:7px 4px;font-size:14px;line-height:1.25;color:var(--dim)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.btns button{min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;cursor:pointer}.btns button:hover{border-color:var(--ink)}#hits small{display:block;color:var(--dim);font-size:13px;line-height:1.3}
+#side .note{font-size:14px;border-top:1px solid var(--line);padding-top:14px;margin:0 0 10px}
+@media(max-width:760px){main{display:block;height:auto}#side{border:0;overflow:visible}main{display:flex;flex-direction:column}#box{order:-1;height:62vh;height:62svh}h1{font-size:28px}.ls button{min-height:44px}}
+#box{position:relative}
+#map{position:absolute;inset:0;background:#f3f1ec;font:inherit}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:900;background:var(--bg);color:var(--dim)}
+#info{position:absolute;z-index:800;left:12px;bottom:26px;max-width:min(380px,calc(100% - 24px));background:var(--bg);border-radius:10px;box-shadow:0 6px 24px #0005;padding:12px 48px 12px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+#info[hidden]{display:none}
+#info .no{width:48px;height:48px;font-size:24px;border-radius:8px}#info .none{background:var(--soft);color:var(--dim)}
+#info b{display:block;font-size:18px;line-height:1.2}#info span{display:block;font-size:14px;color:var(--dim)}#info a{font-size:14px;color:inherit}
+#x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+.pin{display:flex!important;align-items:center;gap:4px;width:max-content!important;height:auto!important;transform-origin:0 0;background:#16191c;color:#fff;border-radius:7px;padding:4px 8px 4px 4px;font:600 13px/1.2 Onest,sans-serif;box-shadow:0 2px 8px #0006;translate:-50% calc(-100% - 8px)}
+.pin::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#16191c;border-bottom:0}
+.pin .no{min-width:26px;height:22px;font-size:13px;font-style:normal;background:var(--c)}.pin b{display:none;font-weight:600;padding-right:2px}.names .pin b{display:inline}.pin{padding:4px!important}.names .pin{padding-right:7px!important}#map.far .pin{display:none!important}
+.tip{background:#16191c;color:#fff;border:0;font:500 14px/1.3 Onest,sans-serif;padding:5px 9px;box-shadow:none}
+.tip::before{display:none}
+#map .leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+#map .leaflet-control-attribution{background:light-dark(#fffc,#15181bcc);color:var(--ink);font-size:12px}#map .leaflet-control-attribution a{color:inherit}
+</style>
+<main>
+<section id="side" aria-label="Polling stations and streets">
+<h1>Who votes where in Knjaževac</h1>
+<p>All 65 polling stations in the municipality. Click a house, street or village, or search for one.</p>
+<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Street, village or station" aria-label="Search street and number, village or station number"><div id="hits"></div></div>
+<div class="opts"><label><input type="checkbox" id="area" checked>Shade areas</label><label><input type="checkbox" id="lat">Latin names</label></div>
+<div class="btns"><button id="zall">Whole area</button><button id="ztown">Town</button><button id="on">Show all</button><button id="off">Hide all</button></div>
+<div id="list"></div>
+<p class="note">Source: the Knjaževac election commission's decision of 4 December 2026. This map is unofficial. If it disagrees with the decision or the voter register, they are right.</p>
+<p class="note">Village boundaries come from OpenStreetMap. In the town, Trgovište and Vasilj, which are split between stations, the shading is an estimate drawn around the houses.</p>
+<p class="note">Grey houses have no address in OpenStreetMap, or a number the decision does not list. House counts are address numbers, not voters.</p>
+</section>
+<section id="box" aria-label="Map"><div id="map"></div><div id="load">Loading the map…</div>
+<div id="info" hidden aria-live="polite"><i class="no" style="font-style:normal"></i><div><b></b><span></span><a target="_blank" rel="noopener">Open in OpenStreetMap</a></div><button id="x" aria-label="Close">×</button></div></section>
+</main>
+<script src="assets/leaflet.js"></script>
+<script src="map-data.js"></script>
+<script>
+{
+// Stations, places, streets and houses all come from map-data.js.
+const ST={},PLC=[];let K=[];const $=i=>document.getElementById(i);
+const TR={а:'a',б:'b',в:'v',г:'g',д:'d',ђ:'đ',е:'e',ж:'ž',з:'z',и:'i',ј:'j',к:'k',л:'l',љ:'lj',м:'m',н:'n',њ:'nj',о:'o',п:'p',р:'r',с:'s',т:'t',ћ:'ć',у:'u',ф:'f',х:'h',ц:'c',ч:'č',џ:'dž',ш:'š'};
+const latin=s=>String(s).replace(/[Ѐ-ӿ]/g,c=>{const l=c.toLowerCase(),t=TR[l]||c;return c===l?t:t[0].toUpperCase()+t.slice(1)});
+const norm=s=>latin(s).toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/dj/g,'d').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+let lat=false,areas=true;const show={};
+const nm=s=>lat?latin(s):s;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const PAL={
+light:{bg:'#f3f1ec',wood:'#d3dfc4',park:'#dce7cc',pitch:'#cfe0bd',cemetery:'#d6dccd',school:'#ece4d2',water:'#a9cfe4',river:'#8fc0db',residential:'#eceae4',industrial:'#e6e2e2',rail:'#9a9a9a',road:'#ffffff',edge:'#cfcbc2',path:'#cbbfae',b:'#cfccc6',b0:'#dedbd5',ink:'#22262a',halo:'#ffffffe6',mut:'#6b7075',riv:'#2f6d92',c:['#c94f00', '#0062a8', '#007a57', '#7a3fb0', '#b0122f', '#6f6a00', '#c02a86', '#74421a', '#00808a'],a:.2},
+dark:{bg:'#1b1f22',wood:'#22301f',park:'#263423',pitch:'#2b3b28',cemetery:'#2a302a',school:'#302c24',water:'#1d3e52',river:'#24506a',residential:'#202528',industrial:'#26262a',rail:'#666c70',road:'#3b4247',edge:'#101315',path:'#3a3733',b:'#4a5157',b0:'#363c41',ink:'#f1f3f4',halo:'#101315e0',mut:'#a3abb1',riv:'#7fc0e6',c:['#ff8a3d', '#55b0f5', '#35c997', '#bd93f5', '#ff7284', '#d0c840', '#f584cc', '#cfa074', '#45ced6'],a:.24}};
+const mq=matchMedia('(prefers-color-scheme:dark)');
+const pal=()=>PAL[(document.documentElement.dataset.theme||(mq.matches?'dark':'light'))==='dark'?'dark':'light'];
+let P=pal();const col=st=>P.c[ST[st].c];
+const map=L.map('map',{minZoom:9,maxZoom:19,zoomControl:false,maxBounds:[[43.2,21.8],[43.86,22.9]],maxBoundsViscosity:.8,zoomSnap:.5,wheelPxPerZoomLevel:90});
+L.control.zoom({position:'topright'}).addTo(map);
+map.attributionControl.setPrefix('').addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors');
+const HOME=[[43.335,22.035],[43.735,22.655]],TOWN=[[43.5555,22.2420],[43.5865,22.2830]];map.fitBounds(HOME);
+// ---- data ----
+const Z=[],LN=[],R=[],B=[],PT=[],AR=[],BD=[],TAG=[],streets={};
+const mx=lo=>(lo+180)/360*256,my=la=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256};
+const pack=g=>{const n=g.length,o=new Float64Array(n);let x0=1e9,y0=1e9,x1=0,y1=0;for(let i=0;i<n;i+=2){const x=mx(22.2+g[i+1]/1e5),y=my(43.5+g[i]/1e5);o[i]=x;o[i+1]=y;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return{g:o,bb:[x0,y0,x1,y1]}};
+const undelta=g=>{const o=g.slice(0,2);for(let i=2;i<g.length;i++)o.push(g[i]+o[i-2]);return o};
+const LL=(x,y)=>map.unproject(L.point(x,y),0);
+const mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2];
+const street=(n,p)=>streets[p+'|'+n]||(streets[p+'|'+n]={n,p,ways:[],houses:[],key:norm(n),pk:p<0?'':norm(PLC[p].n)});
+const pt=(a,b)=>[43.5+a/1e5,22.2+b/1e5];
+const load=rows=>{for(const r of rows){const t=r[0];
+ if(t==='places')r[1].forEach(p=>PLC.push({n:p[0],at:pt(...p[1]),x:mx(22.2+p[1][1]/1e5),y:my(43.5+p[1][0]/1e5),st:p[2],key:norm(p[0]),A:[]}));
+ else if(t==='stations'){r[1].forEach(s=>{ST[s[0]]={name:s[1],addr:s[2],at:pt(s[3][0],s[3][1]),ap:s[3][2],c:s[4],parts:s[5]};show[s[0]]=1});K=Object.keys(ST).map(Number)}
+ else if(t==='area')for(const p of r[3]){const rs=p.map(g=>pack(undelta(g))),a={st:r[1],p:r[2],rs,bb:rs[0].bb};AR.push(a);PLC[r[2]].A.push(a)}
+ else if(t==='border')BD.push({p:r[1],...pack(undelta(r[2]))});
+ else if(t==='tag')TAG.push({st:r[1],i:r[2],x:mx(22.2+r[4]/1e5),y:my(43.5+r[3]/1e5)});
+ else if(t==='z')Z.push({t:r[1],...pack(undelta(r[3]))});
+ else if(t==='l')LN.push({t:r[1],n:r[2],...pack(undelta(r[3]))});
+ else if(t==='r'){const f={h:r[1],n:r[2],p:r[3],st:r[4],...pack(undelta(r[5]))};R.push(f);if(f.n)(f.s=street(f.n,f.p)).ways.push(f)}
+ else if(t==='b'||t==='p'){const f={n:r[1],h:r[2],p:r[3],st:r[4],pt:t==='p',...pack(undelta(r[5]))};(t==='b'?B:PT).push(f);if(f.n)(f.s=street(f.n,f.p)).houses.push(f)}
+ }
+ for(const s of Object.values(streets))s.sts=[...new Set(s.ways.concat(s.houses).map(f=>f.st).filter(Boolean))].sort((a,b)=>a-b)};
+// ---- labels: placed once per zoom, so neighbouring tiles agree ----
+const chains=ws=>{const L=ws.map(w=>Array.from(w.g)),e=(a,b,c,d)=>Math.abs(a-c)+Math.abs(b-d)<1e-9;let go=true;while(go){go=false;out:for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){let a=L[i],b=L[j];const rev=g=>{const o=[];for(let k=g.length-2;k>=0;k-=2)o.push(g[k],g[k+1]);return o},A=a.length,Bn=b.length;let m;
+ if(e(a[A-2],a[A-1],b[0],b[1]))m=a.concat(b.slice(2));else if(e(a[A-2],a[A-1],b[Bn-2],b[Bn-1]))m=a.concat(rev(b).slice(2));else if(e(a[0],a[1],b[Bn-2],b[Bn-1]))m=b.concat(a.slice(2));else if(e(a[0],a[1],b[0],b[1]))m=rev(a).concat(b.slice(2));
+ if(m){L[i]=m;L.splice(j,1);go=true;break out}}}return L};
+const meas=document.createElement('canvas').getContext('2d');let cache={},PG=[];const rivers={};
+const font=(z,big)=>(big?'600 ':'500 ')+(z>=17?14:z>=16?13:12)+'px Onest,system-ui,sans-serif';
+const labels=z=>{const id=z+'|'+lat+'|'+K.map(k=>show[k]?1:0).join('');if(cache[id])return cache[id];if(Object.keys(cache).length>24)cache={};const k=2**z,out=[],cells=new Map;
+ const each=(b,f)=>{for(let x=b[0]>>6;x<=b[2]>>6;x++)for(let y=b[1]>>6;y<=b[3]>>6;y++)if(f(x+','+y))return true;return false};
+ const take=b=>{each(b,c=>{(cells.get(c)||cells.set(c,[]).get(c)).push(b)})},busy=b=>each(b,c=>(cells.get(c)||[]).some(h=>b[0]<h[2]&&b[2]>h[0]&&b[1]<h[3]&&b[3]>h[1]));
+ const badge=(txt,x,y,st)=>{meas.font='800 13px Onest,system-ui,sans-serif';const w=meas.measureText(txt).width+12,b=[x-w/2-1,y-11,x+w/2+1,y+11];if(busy(b))return false;take(b);out.push({badge:1,txt,x,y,r:0,w,st});return true};
+ if(z<14){const order=PLC.map(p=>p).sort((a,b)=>b.st.length-a.st.length),ok=[];
+  for(const p of order){const l=p.st.length>3?p.st[0]+'–'+p.st[p.st.length-1]:p.st.join(' · ');if(badge(l,p.x*k,p.y*k,p.st.length===1?p.st[0]:0))ok.push(p)}
+  meas.font=(z<12?'500 12px':'600 13px')+' Onest,system-ui,sans-serif';
+  for(const p of ok){const t=nm(p.n),w=meas.measureText(t).width+4,x=p.x*k;for(const y of[p.y*k+19,p.y*k-19]){const b=[x-w/2,y-7,x+w/2,y+7];if(!busy(b)){take(b);out.push({vil:1,txt:t,x,y,r:0,w,f:meas.font});break}}}}
+ else{for(const g of PG)take((p=>[p.x-(z>=16?95:16+13*g.length),p.y-44,p.x+(z>=16?95:16+13*g.length),p.y+4])(map.project(ST[g[0]].at,z)));
+  if(z<18)for(const t of TAG)if(show[t.st]&&(!t.i||z>14))badge(String(t.st),t.x*k,t.y*k,t.st)}
+ const add=(name,line,big,riv)=>{const txt=nm(name);meas.font=font(z,big);const w=meas.measureText(txt).width+6;let len=0;const d=[0];for(let i=2;i<line.length;i+=2)d.push(len+=Math.hypot(line[i]-line[i-2],line[i+1]-line[i-1])*k);
+  if(len<w*(big?(z>=17?.6:.85):1.1))return;
+  const at=s=>{s=Math.max(0,Math.min(len,s));let i=1;while(i<d.length-1&&d[i]<s)i++;const f=(s-d[i-1])/((d[i]-d[i-1])||1);return[(line[2*i-2]+(line[2*i]-line[2*i-2])*f)*k,(line[2*i-1]+(line[2*i+1]-line[2*i-1])*f)*k]};
+  const n=Math.max(1,Math.floor(len/650));for(let q=0;q<n;q++)for(const o of[0,-.2,.2,-.32,.32]){const c=len*(q+.5+o)/n,a=at(c-w/2),b=at(c+w/2),m=at(c);let r=Math.atan2(b[1]-a[1],b[0]-a[0]);
+   if(Math.hypot(b[0]-a[0],b[1]-a[1])<Math.min(w,len)*.85)continue;if(r>Math.PI/2)r-=Math.PI;if(r<-Math.PI/2)r+=Math.PI;
+   const x=(m[0]*2+a[0]+b[0])/4,y=(m[1]*2+a[1]+b[1])/4,C=Math.cos(r),S=Math.sin(r),pts=[];for(let u=-w/2+7;u<=w/2;u+=12)pts.push([x+u*C,y+u*S]);
+   const bs=pts.map(p=>[p[0]-8,p[1]-8,p[0]+8,p[1]+8]);if(bs.some(busy))continue;
+   bs.forEach(take);out.push({txt,x,y,r,w,big,riv});break}};
+ if(z>=12)for(const n of['Бели Тимок','Трговишки Тимок','Сврљишки Тимок'])for(const l of rivers[n]||(rivers[n]=chains(LN.filter(l=>l.t==='river'&&l.n===n))))add(n,l,false,true);
+ if(z>=14){const S=Object.values(streets).filter(s=>s.ways.length).map(s=>({s,c:s.chains||(s.chains=chains(s.ways))})),L1=c=>c.reduce((a,l)=>Math.max(a,l.length),0);
+ S.filter(o=>o.s.sts.length).sort((a,b)=>L1(b.c)-L1(a.c)).forEach(o=>o.c.forEach(l=>add(o.s.n,l,true)));
+ if(z>=16)S.filter(o=>!o.s.sts.length).forEach(o=>o.c.forEach(l=>add(o.s.n,l,false)))}
+ return cache[id]=out};
+// ---- tiles drawn from the data ----
+const W={motorway:9,trunk:9,primary:8,secondary:7,tertiary:6,unclassified:5,residential:5,living_street:5,service:2.6,pedestrian:4,track:1.4,path:1,footway:1,steps:1,cycleway:1};
+const Tiles=L.GridLayer.extend({createTile(c){const s=this.getTileSize(),dp=Math.max(1,Math.min(2.5,devicePixelRatio||1)),t=document.createElement('canvas');t.width=s.x*dp;t.height=s.y*dp;const x=t.getContext('2d');x.scale(dp,dp);draw(x,c.x*s.x,c.y*s.y,c.z,s.x);return t}});
+const draw=(x,ox,oy,z,sz)=>{const k=2**z,pad=30/k,b=[ox/k-pad,oy/k-pad,(ox+sz)/k+pad,(oy+sz)/k+pad],vis=f=>f.bb[0]<b[2]&&f.bb[2]>b[0]&&f.bb[1]<b[3]&&f.bb[3]>b[1];
+ const path=g=>{for(let i=0;i<g.length;i+=2)x[i?'lineTo':'moveTo'](g[i]*k-ox,g[i+1]*k-oy)};
+ x.fillStyle=P.bg;x.fillRect(0,0,sz,sz);x.lineJoin=x.lineCap='round';
+ for(const t of z<13?['water']:['residential','industrial','school','cemetery','park','wood','pitch','water']){x.fillStyle=P[t];for(const f of Z)if(f.t===t&&vis(f)){x.beginPath();path(f.g);x.fill()}}
+ for(const f of LN)if(f.t!=='rail'&&(f.t==='river'||z>=13)&&vis(f)){x.strokeStyle=P.river;x.lineWidth=f.t==='river'?Math.max(z<13?1.6:3,14*2**(z-17)):Math.max(1,3*2**(z-17));x.beginPath();path(f.g);x.stroke()}
+ if(areas)for(const p of AR)if(show[p.st]&&vis(p)){x.beginPath();p.rs.forEach(r=>{path(r.g);x.closePath()});const c=col(p.st);x.globalAlpha=z<14?P.a+.2:P.a;x.fillStyle=c;x.fill('evenodd');x.globalAlpha=.8;x.strokeStyle=c;x.lineWidth=1.3;x.stroke();x.globalAlpha=1}
+ for(const f of BD)if(vis(f)){x.strokeStyle=P.ink;x.globalAlpha=f.p<0?.7:.45;x.lineWidth=f.p<0?2.2:1.2;if(f.p>=0)x.setLineDash([6,4]);x.beginPath();path(f.g);x.closePath();x.stroke();x.setLineDash([]);x.globalAlpha=1}
+ const sc=Math.min(2.2,Math.max(.15,2**((z-16)*.7))),rs=z<12?[]:R.filter(f=>(z>=13||(W[f.h]||1)>=(z<12?6.5:6))&&vis(f));
+ for(const f of rs){const w=W[f.h]||1;if(w<2){if(z>=15){x.strokeStyle=P.path;x.lineWidth=1;x.setLineDash([4,3]);x.beginPath();path(f.g);x.stroke();x.setLineDash([])}}else{x.strokeStyle=P.edge;x.lineWidth=w*1.5*sc+(z<13?1:1.6);x.beginPath();path(f.g);x.stroke()}}
+ for(const f of rs){const w=W[f.h]||1;if(w<2)continue;x.strokeStyle=P.road;x.lineWidth=w*1.5*sc;x.beginPath();path(f.g);x.stroke()}
+ for(const f of LN)if(f.t==='rail'&&vis(f)){x.strokeStyle=P.rail;x.lineWidth=2;x.beginPath();path(f.g);x.stroke()}
+ if(z>=13)for(const f of rs)if(f.st&&show[f.st]){x.strokeStyle=col(f.st);x.lineWidth=Math.max(z<14?1.2:2,4*sc);x.beginPath();path(f.g);x.stroke()}
+ if(z>=14)for(const f of B)if(vis(f)){const on=f.st&&show[f.st];x.fillStyle=on?col(f.st):f.n?P.b:P.b0;if(on&&!f.n)x.globalAlpha=.5;x.beginPath();path(f.g);x.fill();x.globalAlpha=1}
+ if(z>=15)for(const f of PT)if(f.st&&show[f.st]&&vis(f)){x.fillStyle=col(f.st);x.beginPath();x.arc(f.g[0]*k-ox,f.g[1]*k-oy,z>=17?4:2,0,7);x.fill()}
+ x.textAlign='center';x.textBaseline='middle';
+ if(z>=18){x.font='600 12px Onest,sans-serif';for(const f of B)if(f.h&&vis(f)){const m=mid(f.bb),on=f.st&&show[f.st];x.fillStyle=on?(P===PAL.dark?'#0c0f11':'#fff'):P.ink;x.fillText(nm(f.h),m[0]*k-ox,m[1]*k-oy)}}
+ for(const l of labels(z)){const X=l.x-ox,Y=l.y-oy,h=l.w/2+12;if(X<-h||Y<-h||X>sz+h||Y>sz+h)continue;x.save();x.translate(X,Y);if(l.badge){const on=!l.st||show[l.st];x.fillStyle=l.st?(on?col(l.st):P.b):P.ink;x.strokeStyle=P.bg;x.lineWidth=2;x.beginPath();x.roundRect(-l.w/2,-10,l.w,20,5);x.fill();x.stroke();x.font='800 13px Onest,system-ui,sans-serif';x.fillStyle=l.st?(P===PAL.dark?'#0c0f11':'#fff'):P.bg;x.fillText(l.txt,0,1);x.restore();continue}if(l.vil){x.font=l.f;x.lineWidth=4;x.strokeStyle=P.halo;x.strokeText(l.txt,0,0);x.fillStyle=P.ink;x.fillText(l.txt,0,0);x.restore();continue}x.rotate(l.r);x.font=(l.riv?'italic ':'')+font(z,l.big);x.lineWidth=4;x.strokeStyle=P.halo;x.strokeText(l.txt,0,0);x.fillStyle=l.riv?P.riv:l.big?P.ink:P.mut;x.fillText(l.txt,0,0);x.restore()}
+};
+let tiles=null;const redraw=()=>{P=pal();$('map').style.background=P.bg;if(tiles)tiles.redraw()};
+// ---- pins ----
+const pins=L.layerGroup().addTo(map);
+const drawPins=()=>{pins.clearLayers();const g={};K.forEach(k=>(g[ST[k].addr]=g[ST[k].addr]||[]).push(k));PG=Object.values(g);PG.forEach(ks=>{const d=el('div');ks.forEach(k=>d.append(el('i','no c'+ST[k].c,k)));d.append(el('b','',nm(ST[ks[0]].name)));
+ L.marker(ST[ks[0]].at,{icon:L.divIcon({className:'pin',html:d.innerHTML,iconSize:null}),keyboard:false,interactive:false}).addTo(pins)})};
+const zc=()=>{const z=map.getZoom();$('map').classList.toggle('far',z<14);$('map').classList.toggle('names',z>=16)};map.on('zoomend',zc);zc();
+// ---- select ----
+let mark=L.layerGroup().addTo(map),cur=null;
+const info=(st,title,sub,ll,z)=>{const i=$('info'),n=i.querySelector('.no'),one=st.length===1;n.className='no '+(one?'c'+ST[st[0]].c:'none');n.textContent=st.length?(st.length>3?st[0]+'–'+st[st.length-1]:st.join(' ')):'–';n.style.fontSize=one||!st.length?'':'15px';n.style.textAlign='center';i.querySelector('b').textContent=title;i.querySelector('span').textContent=sub;i.querySelector('a').href=`https://www.openstreetmap.org/?mlat=${ll.lat.toFixed(5)}&mlon=${ll.lng.toFixed(5)}#map=${z}/${ll.lat.toFixed(5)}/${ll.lng.toFixed(5)}`;i.hidden=false};
+const where=st=>`Station ${st}: ${nm(ST[st].name)}, ${nm(ST[st].addr)}`;
+const rng=(s,st)=>{for(const[p,l]of ST[st].parts)if(p===s.p)for(const[n,r]of l)if(n===s.n)return r||'';return''};
+const plc=p=>p<0?'':nm(PLC[p].n);
+const clear=()=>{cur=null;mark.clearLayers();$('info').hidden=true;document.querySelectorAll('.ls .on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})};
+const line=g=>{const o=[];for(let i=0;i<g.length;i+=2)o.push(LL(g[i],g[i+1]));return o};
+const count=(s,st)=>new Set(s.houses.filter(h=>!st||h.st===st).map(h=>h.h)).size;
+const bnd=fs=>{const b=L.latLngBounds([]);fs.forEach(f=>{b.extend(LL(f.bb[0],f.bb[1]));b.extend(LL(f.bb[2],f.bb[3]))});return b};
+const onBtn=(st,key)=>document.querySelectorAll('.ls button').forEach(x=>{if(x.dataset.k===key&&(!st||+x.dataset.st===st)){x.classList.add('on');x.setAttribute('aria-pressed','true')}});
+const pick=(s,fly,st)=>{clear();cur={s,st};const ok=f=>!st||f.st===st,ws=s.ways.filter(ok),hs=s.houses.filter(ok);const ls=ws.map(w=>[line(w.g),w.st]);ls.forEach(l=>L.polyline(l[0],{color:P.ink,weight:13,opacity:.85,interactive:false}).addTo(mark));ls.forEach(l=>L.polyline(l[0],{color:l[1]?col(l[1]):P.road,weight:7,interactive:false}).addTo(mark));
+ if(!ws.length)hs.forEach(h=>{const m=mid(h.bb);L.circleMarker(LL(m[0],m[1]),{radius:12,color:P.ink,weight:3,fill:false,interactive:false}).addTo(mark)});
+ const b=bnd(ws.concat(hs));if(!b.isValid())return;if(fly)map.fitBounds(b,{padding:[50,60],maxZoom:17});
+ const t=st?[st]:s.sts,c=count(s,st),n=c?` · ${c} house number${c>1?'s':''} on the map`:'';
+ info(t,nm(s.n)+(s.p<0?'':', '+plc(s.p)),!t.length?'This street is not in the decision':t.length===1?where(t[0])+(rng(s,t[0])?` · numbers ${rng(s,t[0])}`:'')+n:'Depends on the number: '+t.map(x=>`${rng(s,x)} → station ${x}`).join('; '),b.getCenter(),16);onBtn(st,s.p+'|'+s.n)};
+const pickHouse=(h,fly)=>{clear();cur={h};const m=mid(h.bb),ll=LL(m[0],m[1]);if(h.pt)L.circleMarker(ll,{radius:12,color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark);else L.polygon(line(h.g),{color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark);
+ if(fly)map.setView(ll,18);const v=plc(h.p);
+ info(h.st?[h.st]:[],h.n?nm(h.n)+' '+nm(h.h)+(v?', '+v:''):v?'House in '+v:'House outside the municipality',h.st?where(h.st)+(h.n?'':' · no address in OpenStreetMap, station taken from the village'):h.p<0?'Not covered by the decision':!h.n?'OpenStreetMap has no street or number for it':h.s.sts.length?'The decision does not list this number':'This street is not in the decision',ll,19)};
+const pickPlace=(p,fly)=>{clear();cur={v:p};const v=PLC[p],fs=v.st.length>1?BD.filter(f=>f.p===p):v.A.map(a=>({g:a.rs[0].g,bb:a.bb}));fs.forEach(f=>L.polygon(line(f.g),{color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark));
+ if(fly)map.fitBounds(bnd(fs),{padding:[20,20]});const o=v.st;info(o,nm(v.n),o.length===1?'The whole village. '+where(o[0]):`Split by street between stations ${o.length>3?o[0]+' to '+o[o.length-1]:o.join(' and ')}. Zoom in and click a house.`,L.latLng(v.at),14);onBtn(0,'v'+p)};
+const pickSt=(k,fly)=>{clear();cur={k};if(fly){const b=bnd(AR.filter(a=>a.st===k));b.extend(ST[k].at);map.fitBounds(b,{padding:[20,20]})}
+ info([k],nm(ST[k].name),nm(ST[k].addr)+(ST[k].ap?' · pin position is approximate':''),L.latLng(ST[k].at),18);open(k,true)};
+const inPoly=(g,p)=>{let c=false;for(let i=0,j=g.length-2;i<g.length;j=i,i+=2)if((g[i+1]>p.y)!==(g[j+1]>p.y)&&p.x<(g[j]-g[i])*(p.y-g[i+1])/(g[j+1]-g[i+1])+g[i])c=!c;return c},inBB=(b,p)=>p.x>=b[0]&&p.x<=b[2]&&p.y>=b[1]&&p.y<=b[3];
+const hit=ll=>{const p=map.project(ll,0),z=map.getZoom(),k=2**z;
+ if(z>=14)for(const f of B)if(inBB(f.bb,p)&&inPoly(f.g,p))return{h:f};
+ let best=11/k,r=null;if(z>=16)for(const f of PT){const d=Math.hypot(f.g[0]-p.x,f.g[1]-p.y);if(d<best*.8&&f.st){best=d;r={h:f}}}
+ if(r)return r;if(z>=14)for(const f of R){if(!f.n||f.p<0)continue;const b=f.bb;if(p.x<b[0]-best||p.x>b[2]+best||p.y<b[1]-best||p.y>b[3]+best)continue;const g=f.g;for(let i=2;i<g.length;i+=2){const dx=g[i]-g[i-2],dy=g[i+1]-g[i-1],t=Math.max(0,Math.min(1,((p.x-g[i-2])*dx+(p.y-g[i-1])*dy)/((dx*dx+dy*dy)||1))),d=Math.hypot(g[i-2]+t*dx-p.x,g[i-1]+t*dy-p.y);if(d<best){best=d;r={s:f.s}}}}
+ if(r)return r;for(const f of BD)if(f.p>=0&&inBB(f.bb,p)&&inPoly(f.g,p))return{v:f.p};
+ for(const a of AR)if(PLC[a.p].st.length===1&&inBB(a.bb,p)&&inPoly(a.rs[0].g,p))return{v:a.p};return null};
+map.on('click',e=>{const r=hit(e.latlng);if(!r)clear();else if(r.h)pickHouse(r.h);else if(r.s)pick(r.s);else pickPlace(r.v)});
+const tip=L.tooltip({className:'tip',direction:'top',offset:[0,-8]});let raf=0;
+if(matchMedia('(hover:hover)').matches){map.on('mousemove',e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=hit(e.latlng);$('map').style.cursor=r?'pointer':'';if(!r||(r.h&&!r.h.n))return tip.remove();const st=r.h?(r.h.st?[r.h.st]:[]):r.s?r.s.sts:PLC[r.v].st;tip.setLatLng(e.latlng).setContent(el('span','',(r.h?nm(r.h.n)+' '+nm(r.h.h):r.s?nm(r.s.n):plc(r.v))+(st.length?' · station'+(st.length>1?'s ':' ')+(st.length>3?st[0]+'–'+st[st.length-1]:st.join(', ')):''))).addTo(map)})});map.on('mouseout',()=>tip.remove())}
+$('x').onclick=clear;
+// ---- side list ----
+const opened=new Set;
+const open=(k,scroll)=>{opened.add(k);const d=$('st'+k);if(!d)return;d.querySelector('.ls').hidden=false;d.querySelector('[aria-expanded]').setAttribute('aria-expanded','true');if(scroll&&innerWidth>760)d.scrollIntoView({block:'nearest'})};
+const toMap=()=>{if(innerWidth<=760)$('box').scrollIntoView({behavior:'smooth'})};
+const drawList=()=>{const box=$('list');box.replaceChildren();const tot={};for(const s of Object.values(streets))for(const t of s.sts)tot[t]=(tot[t]||0)+count(s,t);
+ for(const k of K){if(k===1)box.append(el('h2','','Town, stations 1 to 20'));if(k===21)box.append(el('h2','','Villages, stations 21 to 65'));
+ const s=ST[k],d=el('div','st c'+s.c+(show[k]?'':' off')),h=el('div','head'),n=el('button','no',k),t=el('button'),l=el('label'),c=el('input'),ls=el('div','ls');d.id='st'+k;
+ n.setAttribute('aria-label','Zoom to station '+k);n.onclick=()=>{pickSt(k,true);toMap()};
+ const vs=s.parts.map(p=>plc(p[0])),ns=s.parts.reduce((a,p)=>a+p[1].length,0);
+ t.append(el('b','',nm(s.name)),el('span','',nm(s.addr)),el('span','',(k>20?vs.join(', ')+' · ':ns+(ns>1?' streets, ':' street, '))+(tot[k]||0)+' house numbers'));
+ t.setAttribute('aria-expanded',opened.has(k));ls.hidden=!opened.has(k);t.onclick=()=>{const o=ls.hidden;ls.hidden=!o;t.setAttribute('aria-expanded',o);o?opened.add(k):opened.delete(k)};
+ c.type='checkbox';c.id='show'+k;c.checked=!!show[k];c.setAttribute('aria-label','Show station '+k+' on the map');c.onchange=()=>{show[k]=c.checked;d.classList.toggle('off',!c.checked);redraw()};
+ l.append(c);h.append(n,t,l);
+ for(const[p,l]of s.parts){if(k>20){const b=el('button','pl',plc(p));b.dataset.k='v'+p;b.dataset.st=k;b.onclick=()=>{pickPlace(p,true);toMap()};ls.append(b)}
+ [...l].sort((a,b)=>/^Заселак/.test(a[0])-/^Заселак/.test(b[0])||a[0].localeCompare(b[0],'sr',{numeric:true})).forEach(([x,r])=>{const key=p+'|'+x,o=streets[key],txt=nm(x)+(r?' '+r:'');if(!o||!o.sts.includes(k)){const e=el('span','',txt);e.title='Not found on the map';return ls.append(e)}
+  const b=el('button','',txt);b.dataset.k=key;b.dataset.st=k;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(b.classList.contains('on'))return clear();pick(o,true,k);toMap()};ls.append(b)})}
+ d.append(h,ls);box.append(d)}};
+const all=v=>{K.forEach(k=>show[k]=v);drawList();redraw()};$('on').onclick=()=>all(1);$('off').onclick=()=>all(0);
+$('zall').onclick=()=>{map.fitBounds(HOME);toMap()};$('ztown').onclick=()=>{map.fitBounds(TOWN);toMap()};
+// ---- search ----
+let hits=[],sel=0,HP=0;
+const find=()=>{const v=norm($('q').value),box=$('hits');box.replaceChildren();hits=[];sel=0;if(v.length<2)return;
+ const m=v.match(/^(.*\D)\s(\d+ ?[a-z]?)$/),nq=m?m[1].trim():v,hq=m?m[2].replace(' ',''):'';
+ const rank=(s,q)=>s.key.startsWith(q)?0:s.key.includes(' '+q)?1:s.key.includes(q)?2:q.split(' ').every(w=>(' '+s.key+' '+s.pk).includes(' '+w))?3:9;
+ const ss=q=>Object.values(streets).filter(s=>s.p>=0).map(s=>[rank(s,q)+(s.sts.length?0:.5)+(s.p===HP?0:.1),s]).filter(a=>a[0]<9).sort((a,b)=>a[0]-b[0]||a[1].key.localeCompare(b[1].key)||a[1].pk.localeCompare(b[1].pk)).map(a=>a[1]);
+ const sn=v.match(/^(?:stanica |station |bm )?(\d\d?)$/);if(sn&&ST[sn[1]])hits.push({k:+sn[1]});
+ PLC.forEach((p,i)=>{if(p.key.startsWith(v)||p.key.includes(' '+v))hits.push({v:i})});
+ if(hq)for(const s of ss(nq)){const seen=new Set;s.houses.filter(h=>norm(h.h).replace(' ','').startsWith(hq)&&!seen.has(h.h)&&seen.add(h.h)).sort((a,b)=>norm(a.h).length-norm(b.h).length||(a.h<b.h?-1:1)).slice(0,4).forEach(h=>hits.push({h}))}
+ ss(v).concat(hq&&!hits.length?ss(nq):[]).forEach(s=>hits.push({s}));hits=hits.slice(0,14);
+ if(!hits.length)return box.append(el('p','','Nothing on the map with that name'));
+ hits.forEach((r,i)=>{const st=r.k?[r.k]:r.h?(r.h.st?[r.h.st]:[]):r.s?r.s.sts:PLC[r.v].st,b=el('button',i?'':'on'),n=el('i','no '+(st.length===1?'c'+ST[st[0]].c:'none'),st.length===1?st[0]:st.length?'…':'–'),t=el('span','',r.k?nm(ST[r.k].name):r.h?nm(r.h.n)+' '+nm(r.h.h):r.s?nm(r.s.n):nm(PLC[r.v].n));n.style.fontStyle='normal';
+  t.append(el('small','',r.k?nm(ST[r.k].addr):r.v!=null?(st.length===1?'village':'split between stations'):plc((r.h||r.s).p)));b.append(n,t);b.onclick=()=>go(r);box.append(b)})};
+const go=r=>{if(!r)return;$('hits').replaceChildren();$('q').blur();r.k?pickSt(r.k,true):r.h?pickHouse(r.h,true):r.s?pick(r.s,true):pickPlace(r.v,true);toMap()};
+const again=c=>{if(!c)return;c.k?pickSt(c.k):c.h?pickHouse(c.h):c.s?pick(c.s,false,c.st):pickPlace(c.v)};
+$('q').oninput=find;$('q').onfocus=find;
+$('q').onkeydown=e=>{if(e.key==='Enter')go(hits[sel]);else if(e.key==='Escape')$('hits').replaceChildren();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;[...$('hits').children].forEach((b,i)=>b.classList.toggle('on',i===sel));$('hits').children[sel].scrollIntoView({block:'nearest'})}};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))$('hits').replaceChildren()});
+$('area').onchange=e=>{areas=e.target.checked;redraw()};
+$('lat').onchange=e=>{lat=e.target.checked;try{localStorage.lat=lat?1:''}catch(_){}
+ const c=cur;drawList();drawPins();redraw();again(c)};
+const theme=()=>{redraw();again(cur)};
+mq.addEventListener('change',theme);const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{lat=!!localStorage.lat;$('lat').checked=lat}catch(_){}
+(async()=>{try{if(!window.MAP_DATA)throw Error('map-data.js missing');load(window.MAP_DATA);window.MAP_DATA=null;HP=PLC.findIndex(p=>p.n==='Књажевац');await Promise.race([Promise.all(['500 13px Onest','600 13px Onest'].map(f=>document.fonts.load(f,'Ћа a'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+ drawList();drawPins();P=pal();$('map').style.background=P.bg;tiles=new Tiles({minZoom:9,maxZoom:19,keepBuffer:3}).addTo(map);$('load').remove()}catch(e){$('load').textContent='The map data did not load. Reload the page to try again.';console.error(e)}})();
+}
+</script>
+</body>
+</html>
