@@ -1,0 +1,43 @@
+# Knjaževac voting map
+
+[Српски](README.md) | **English**
+
+An interactive map showing which streets, houses and villages in the municipality of Knjaževac, Serbia, belong to which of its 65 polling stations.
+
+![Demo: zooming to the town, searching for a house, then a village](docs/demo.gif)
+
+## What you can do
+
+- Search for a street and number, a village or a station number, in Cyrillic or Latin
+- Click any house, street or village to see its polling station
+- Show or hide individual stations
+- Switch between Serbian Cyrillic (the default), Serbian Latin and English
+
+## Screenshots
+
+**Whole municipality**
+
+![Map of the whole municipality with each village coloured by polling station](docs/overview.png)
+
+**Town**
+
+![Map of the town with streets and houses coloured by polling station](docs/town.png)
+
+**A single house**
+
+![Karađorđeva 60 selected, showing polling station 2](docs/house.png)
+
+## Run it
+
+Open `index.html` in a browser. There is nothing to install or build. To put it online, upload the folder to any static host, such as Netlify.
+
+## What it is based on
+
+- **Polling stations:** the Knjaževac Municipal Election Commission's decision of 4 December 2026 (no. 005322343 2026 05261 001 000 013 005) for the presidential election on 27 December 2026. Commission decisions are listed on the [Republic Electoral Commission's documents page](https://www.rik.parlament.gov.rs/dokumenta/41985): filter by "Председнички 2026" and Књажевац.
+- **Streets, houses and boundaries:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Data taken on 24 December 2026.
+- **Map library:** [Leaflet](https://leafletjs.com/)
+- **Font:** [Onest](https://fonts.google.com/specimen/Onest)
+
+## Please note
+
+This map is unofficial and may contain mistakes. Some houses have no address in OpenStreetMap, and the shaded areas in the town, Trgovište and Vasilj are estimates. If the map disagrees with the official decision or the voter register, they are right.

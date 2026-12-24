@@ -1,40 +1,43 @@
-# Knjaževac voting map
+# Бирачка места у Књажевцу
 
-An interactive map showing which streets, houses and villages in the municipality of Knjaževac, Serbia, belong to which of its 65 polling stations.
+**Српски** | [English](README.en.md)
 
-![Demo: zooming to the town, searching for a house, then a village](docs/demo.gif)
+Интерактивна мапа која показује које улице, куће и села у општини Књажевац припадају ком од 65 бирачких места.
 
-## What you can do
+![Приказ рада: увећање на град, претрага куће, затим села](docs/demo.gif)
 
-- Search for a street and number, a village or a station number, in Cyrillic or Latin
-- Click any house, street or village to see its polling station
-- Show or hide individual stations
+## Шта може
 
-## Screenshots
+- Претрага по улици и броју, селу или броју бирачког места, ћирилицом или латиницом
+- Клик на кућу, улицу или село показује бирачко место
+- Свако бирачко место може да се прикаже или сакрије
+- Језик: ћирилица (подразумевано), латиница и енглески
 
-**Whole municipality**
+## Снимци екрана
 
-![Map of the whole municipality with each village coloured by polling station](docs/overview.png)
+**Цела општина**
 
-**Town**
+![Мапа целе општине, свако село обојено према бирачком месту](docs/overview.png)
 
-![Map of the town with streets and houses coloured by polling station](docs/town.png)
+**Град**
 
-**A single house**
+![Мапа града, улице и куће обојене према бирачком месту](docs/town.png)
 
-![Karađorđeva 60 selected, showing polling station 2](docs/house.png)
+**Једна кућа**
 
-## Run it
+![Изабрана Карађорђева 60, бирачко место 2](docs/house.png)
 
-Open `index.html` in a browser. There is nothing to install or build. To put it online, upload the folder to any static host, such as Netlify.
+## Покретање
 
-## What it is based on
+Отворите `index.html` у прегледачу. Ништа не треба инсталирати. За објављивање на интернету довољно је поставити фасциклу на било који статички хостинг, на пример Netlify.
 
-- **Polling stations:** the Knjaževac Municipal Election Commission's decision of 4 December 2026 (no. 005322343 2026 05261 001 000 013 005) for the presidential election on 27 December 2026. Commission decisions are listed on the [Republic Electoral Commission's documents page](https://www.rik.parlament.gov.rs/dokumenta/41985): filter by "Председнички 2026" and Књажевац.
-- **Streets, houses and boundaries:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Data taken on 24 December 2026.
-- **Map library:** [Leaflet](https://leafletjs.com/)
-- **Font:** [Onest](https://fonts.google.com/specimen/Onest)
+## На чему је засновано
 
-## Please note
+- **Бирачка места:** одлука Општинске изборне комисије Књажевац од 4. децембра 2026. (број 005322343 2026 05261 001 000 013 005) за изборе за председника Републике 27. децембра 2026. Одлуке изборних комисија налазе се на [страници са документима Републичке изборне комисије](https://www.rik.parlament.gov.rs/dokumenta/41985): изаберите „Председнички 2026” и Књажевац.
+- **Улице, куће и границе:** © [OpenStreetMap сарадници](https://www.openstreetmap.org/copyright), под лиценцом [Open Database License](https://opendatacommons.org/licenses/odbl/). Подаци су преузети 24. децембра 2026.
+- **Библиотека за мапу:** [Leaflet](https://leafletjs.com/)
+- **Фонт:** [Onest](https://fonts.google.com/specimen/Onest)
 
-This map is unofficial and may contain mistakes. Some houses have no address in OpenStreetMap, and the shaded areas in the town, Trgovište and Vasilj are estimates. If the map disagrees with the official decision or the voter register, they are right.
+## Напомена
+
+Ова мапа није званична и може да садржи грешке. Неке куће немају адресу на OpenStreetMap-у, а обојена подручја у граду, Трговишту и Васиљу су процена. Ако се мапа разликује од одлуке или бирачког списка, важе одлука и бирачки списак.
