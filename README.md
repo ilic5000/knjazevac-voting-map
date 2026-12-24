@@ -1,64 +1,64 @@
-# Бирачка места у Књажевцу
+# Knjaževac voting map
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/38977f4a-9cc7-4cea-88c9-58610ef02709/deploy-status)](https://app.netlify.com/projects/knjazevac-biracka-mesta-teritorije/deploys)
 
-**Српски** | [English](README.en.md)
+**English** | [Српски](README.sr.md)
 
-**[Отворите мапу](https://knjazevac-biracka-mesta-teritorije.netlify.app/)**
+**[Open the map](https://knjazevac-biracka-mesta-teritorije.netlify.app/)**
 
-Интерактивна мапа која показује које улице, куће и села у општини Књажевац припадају ком од 65 бирачких места.
+An interactive map showing which streets, houses and villages in the municipality of Knjaževac, Serbia, belong to which of its 65 polling stations.
 
-![Приказ рада: увећање на град, претрага куће, затим села](docs/demo.gif)
+![Demo: zooming to the town, searching for a house, then a village](docs/demo.gif)
 
-## Шта може
+## What you can do
 
-- Претрага по улици и броју, селу или броју бирачког места, ћирилицом или латиницом
-- Клик на кућу, улицу или село показује бирачко место
-- Свако бирачко место може да се прикаже или сакрије
-- Кућне посете: адресе за обилазак додају се на листу и означавају жутим пиновима. Листа се чува само у прегледачу корисника и не улази у сајт ни у овај репозиторијум
-- Језик: ћирилица (подразумевано), латиница и енглески
+- Search for a street and number, a village or a station number, in Cyrillic or Latin
+- Click any house, street or village to see its polling station
+- Show or hide individual stations
+- Home visits: add addresses to a list and see them as yellow pins. The list is kept only in the user's own browser, never in the site or this repository
+- Switch between Serbian Cyrillic (the default), Serbian Latin and English
 
-## Снимци екрана
+## Screenshots
 
-**Цела општина**
+**Whole municipality**
 
-![Мапа целе општине, свако село обојено према бирачком месту](docs/overview.png)
+![Map of the whole municipality with each village coloured by polling station](docs/overview.png)
 
-**Град**
+**Town**
 
-![Мапа града, улице и куће обојене према бирачком месту](docs/town.png)
+![Map of the town with streets and houses coloured by polling station](docs/town.png)
 
-**Једна кућа**
+**A single house**
 
-![Изабрана Карађорђева 60, бирачко место 2](docs/house.png)
+![Karađorđeva 60 selected, showing polling station 2](docs/house.png)
 
-## Покретање
+## Run it
 
-Отворите `index.html` у прегледачу. Ништа не треба инсталирати. За објављивање на интернету довољно је поставити фасциклу на било који статички хостинг, на пример Netlify.
+Open `index.html` in a browser. There is nothing to install or build. To put it online, upload the folder to any static host, such as Netlify.
 
-## Мапа за другу општину
+## Make one for another municipality
 
-1. Направите форк овог репозиторијума и отворите га у алату Claude Code.
-2. Приложите одлуку о одређивању бирачких места за своју општину (PDF, скен или фотографије свих страна).
-3. Напишите: „Направи мапу за ову општину према SKILL.md”.
+1. Fork this repository and open it in Claude Code.
+2. Provide your municipality's decision on polling stations (a PDF, a scan or photos of every page).
+3. Write: "Build the map for this municipality, following SKILL.md".
 
-Цео поступак је описан у [SKILL.md](SKILL.md) (на енглеском). Резултат пре објављивања обавезно упоредите са одлуком.
+The whole process is described in [SKILL.md](SKILL.md). Always compare the result with the decision before publishing.
 
-## На чему је засновано
+## What it is based on
 
-- **Бирачка места:** [одлука Општинске изборне комисије Књажевац од 4. децембра 2026. (PDF)](Odluka%20o%20BM%20dec2026.pdf) (број 005322343 2026 05261 001 000 013 005) за изборе за председника Републике 27. децембра 2026. Одлуке изборних комисија налазе се на [страници са документима Републичке изборне комисије](https://www.rik.parlament.gov.rs/dokumenta/41985): изаберите „Председнички 2026” и Књажевац.
-- **Улице, куће и границе:** © [OpenStreetMap сарадници](https://www.openstreetmap.org/copyright), под лиценцом [Open Database License](https://opendatacommons.org/licenses/odbl/). Подаци су преузети 24. децембра 2026.
-- **Библиотека за мапу:** [Leaflet](https://leafletjs.com/)
-- **Фонт:** [Onest](https://fonts.google.com/specimen/Onest)
+- **Polling stations:** the [Knjaževac Municipal Election Commission's decision of 4 December 2026 (PDF, in Serbian)](Odluka%20o%20BM%20dec2026.pdf) (no. 005322343 2026 05261 001 000 013 005) for the presidential election on 27 December 2026. Commission decisions are listed on the [Republic Electoral Commission's documents page](https://www.rik.parlament.gov.rs/dokumenta/41985): filter by "Председнички 2026" and Књажевац.
+- **Streets, houses and boundaries:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Data taken on 24 December 2026.
+- **Map library:** [Leaflet](https://leafletjs.com/)
+- **Font:** [Onest](https://fonts.google.com/specimen/Onest)
 
-## Напомена
+## Please note
 
-Ова мапа није званична и може да садржи грешке. Неке куће немају адресу на OpenStreetMap-у, а обојена подручја у граду, Трговишту и Васиљу су процена. Ако се мапа разликује од одлуке или бирачког списка, важе одлука и бирачки списак.
+This map is unofficial and may contain mistakes. Some houses have no address in OpenStreetMap, and the shaded areas in the town, Trgovište and Vasilj are estimates. If the map disagrees with the official decision or the voter register, they are right.
 
-## Аутор
+## Author
 
-Ненад Илић: [GitHub](https://github.com/ilic5000) · [LinkedIn](https://www.linkedin.com/in/ilic5000) · [Instagram](https://www.instagram.com/ilic5000)
+Nenad Ilić: [GitHub](https://github.com/ilic5000) · [LinkedIn](https://www.linkedin.com/in/ilic5000) · [Instagram](https://www.instagram.com/ilic5000)
 
-## Лиценца
+## Licence
 
-Код је под лиценцом [MIT](LICENSE). Подаци мапе (`map-data.js`) потичу са OpenStreetMap-а и под лиценцом су [ODbL](https://opendatacommons.org/licenses/odbl/). Leaflet и фонт Onest имају своје лиценце у фасцикли `assets`.
+The code is under the [MIT licence](LICENSE). The map data (`map-data.js`) comes from OpenStreetMap and is under the [ODbL](https://opendatacommons.org/licenses/odbl/). Leaflet and the Onest font have their own licences in `assets`.

@@ -25,7 +25,7 @@ That is all that is needed. If they have no file, the Republic Electoral Commiss
 | `tools/check.py` | Tests the page in a browser, takes screenshots | Run |
 | `map-data.js` | Generated data | Never edit by hand |
 | `index.html`, `assets/` | The page, Leaflet, the Onest font | Normally unchanged |
-| `README.md`, `README.en.md`, `docs/`, the decision PDF | Knjaževac's | Replace |
+| `README.md`, `README.sr.md`, `docs/`, the decision PDF | Knjaževac's | Replace |
 
 Needs Python 3.10+, `pip install "shapely>=2.1"`, and for the check `pip install playwright && playwright install chromium`. The website itself needs no build step.
 
