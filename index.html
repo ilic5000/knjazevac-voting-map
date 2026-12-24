@@ -159,6 +159,9 @@ L.control.zoom({position:'topright'}).addTo(map);
 map.attributionControl.setPrefix('');
 let attr='';
 const HOME=[[43.335,22.035],[43.735,22.655]],TOWN=[[43.5555,22.2420],[43.5865,22.2830]];map.fitBounds(HOME);
+// reopen where the viewer left off
+try{const v=JSON.parse(localStorage.getItem('pogled')||'null');if(Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&v[2]>=9&&v[2]<=19&&map.options.maxBounds.contains([v[0],v[1]]))map.setView([v[0],v[1]],v[2],{animate:false})}catch(_){}
+map.on('moveend',()=>{const c=map.getCenter();try{localStorage.setItem('pogled',JSON.stringify([+c.lat.toFixed(6),+c.lng.toFixed(6),map.getZoom()]))}catch(_){}});
 // ---- data ----
 const Z=[],LN=[],R=[],B=[],PT=[],AR=[],BD=[],TAG=[],streets={};
 const mx=lo=>(lo+180)/360*256,my=la=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256};
