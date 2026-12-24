@@ -34,7 +34,7 @@ Open `index.html` in a browser. There is nothing to install or build. To put it 
 
 ## What it is based on
 
-- **Polling stations:** the Knjaževac Municipal Election Commission's decision of 4 December 2026 (no. 005322343 2026 05261 001 000 013 005) for the presidential election on 27 December 2026. Commission decisions are listed on the [Republic Electoral Commission's documents page](https://www.rik.parlament.gov.rs/dokumenta/41985): filter by "Председнички 2026" and Књажевац.
+- **Polling stations:** the [Knjaževac Municipal Election Commission's decision of 4 December 2026 (PDF, in Serbian)](Odluka%20o%20BM%20dec2026.pdf) (no. 005322343 2026 05261 001 000 013 005) for the presidential election on 27 December 2026. Commission decisions are listed on the [Republic Electoral Commission's documents page](https://www.rik.parlament.gov.rs/dokumenta/41985): filter by "Председнички 2026" and Књажевац.
 - **Streets, houses and boundaries:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Data taken on 24 December 2026.
 - **Map library:** [Leaflet](https://leafletjs.com/)
 - **Font:** [Onest](https://fonts.google.com/specimen/Onest)
