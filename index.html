@@ -60,6 +60,19 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 #info .no{width:48px;height:48px;font-size:24px;border-radius:8px}#info .none{background:var(--soft);color:var(--dim)}
 #info b{display:block;font-size:18px;line-height:1.2}#info span{display:block;font-size:14px;color:var(--dim)}#info a{font-size:14px;color:inherit}
 #x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+.vis{border:2px solid var(--ink);border-radius:10px;padding:12px;margin:14px 0 16px}.vis h2{font-size:18px;line-height:1.2;margin:0 0 6px}.vis p{margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--dim)}.vis p:last-child{margin:8px 0 0}
+.vis textarea{width:100%;min-height:112px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px;font:inherit;font-size:16px;resize:vertical;margin-bottom:6px}
+.vis [hidden]{display:none!important}.btns .main{background:var(--ink);color:var(--bg);font-weight:600}
+.vg{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:12px 0 2px}.vg .no{min-width:30px;height:24px;font-size:14px;font-style:normal}.vg .none{background:var(--soft);color:var(--dim)}
+.vi{display:grid;grid-template-columns:34px minmax(0,1fr) 32px 32px;gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.vi>button{border:0;background:none;padding:0;min-height:40px;cursor:pointer;text-align:left;line-height:1.25}.vi .num{height:32px;min-height:32px;border-radius:16px;background:#ffd60a;color:#000;border:2px solid #000;font-weight:800;text-align:center;font-size:14px}
+.vi .t{font-weight:600}.vi.done .t{text-decoration:line-through;color:var(--dim)}.vi.done .num{background:#fff}
+.vi input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);margin:0;justify-self:center}.vi input[type=text]{width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:4px 10px;font-size:16px}.vi .nt{grid-column:2/5}.vi .rm{text-align:center;font-size:20px;color:var(--dim)}
+.miss{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.miss b{display:block}.miss .btns{margin:6px 0 0}
+.vp{background:none;border:0}.vp div{position:relative;width:38px;height:48px;filter:drop-shadow(0 2px 3px #0008)}.vp svg{display:block}.vp span{position:absolute;left:0;right:0;top:9px;text-align:center;font:800 15px/20px Onest,system-ui,sans-serif;color:#000}
+#info .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#info .act:empty{display:none}#info .act button,#info .act a{min-height:44px;display:inline-flex;align-items:center;padding:4px 12px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}#info .act .main{background:#ffd60a;color:#000;border-color:#000}
+#drop{position:absolute;z-index:850;top:12px;left:12px;right:70px;max-width:420px;background:#ffd60a;color:#000;border:2px solid #000;border-radius:10px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;line-height:1.3}#drop[hidden]{display:none}#drop button{min-height:44px;padding:4px 12px;border:1px solid #000;border-radius:8px;background:#fff;color:#000;font-size:14px;cursor:pointer;flex:none}
+.placing,.placing .leaflet-interactive{cursor:crosshair!important}
 .pin{display:flex!important;align-items:center;gap:4px;width:max-content!important;height:auto!important;transform-origin:0 0;background:#16191c;color:#fff;border-radius:7px;padding:4px 8px 4px 4px;font:600 13px/1.2 Onest,sans-serif;box-shadow:0 2px 8px #0006;translate:-50% calc(-100% - 8px)}
 .pin::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#16191c;border-bottom:0}
 .pin .no{min-width:26px;height:22px;font-size:13px;font-style:normal;background:var(--c)}.pin b{display:none;font-weight:600;padding-right:2px}.names .pin b{display:inline}.pin{padding:4px!important}.names .pin{padding-right:7px!important}#map.far .pin{display:none!important}
@@ -74,6 +87,14 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 <h1 data-t="h1">Ко где гласа у Књажевцу</h1>
 <p data-t="intro">Свих 65 бирачких места у општини. Кликните на кућу, улицу или село, или их потражите.</p>
 <div class="find"><input id="q" type="search" autocomplete="off" placeholder="Улица, село или бирачко место"><div id="hits"></div></div>
+<section class="vis" data-a="visits"><h2><span data-t="visits">Кућне посете</span> <span id="vn"></span></h2>
+<p id="vhint" data-t="vhint">Потражите адресу или кликните на кућу, па изаберите „Додај за посету”.</p>
+<div class="btns" id="vb"><button id="vmany" data-t="many">Унеси више адреса</button><button id="vdrop" data-t="drop">Постави пин ручно</button></div>
+<div id="vbox" hidden><textarea id="vtext" spellcheck="false"></textarea><div class="btns"><button id="vadd" class="main" data-t="addAll">Додај</button><button id="vcancel" data-t="cancel">Откажи</button></div></div>
+<div id="vmiss" aria-live="polite"></div><div id="vlist"></div>
+<div class="btns" id="vtools" hidden style="margin-top:10px"><button id="vfit" data-t="vfit">Прикажи посете</button><button id="vcopy" data-t="copy">Копирај листу</button><button id="vclear" data-t="vclear" style="grid-column:1/-1">Уклони све пинове</button></div>
+<div id="vsure" hidden><p data-t="sure">Уклонити све пинове и адресе са листе? То не може да се врати.</p><div class="btns"><button id="vyes" class="main" data-t="yes">Да, уклони све</button><button id="vno" data-t="cancel">Откажи</button></div></div>
+<p id="vpriv" data-t="vpriv">Листа се чува у овом прегледачу и биће ту када поново отворите мапу. Други посетиоци сајта је не виде.</p></section>
 <div class="opts"><label><input type="checkbox" id="area" checked><span data-t="shade">Обоји подручја</span></label></div>
 <div class="btns"><button id="zall" data-t="zall">Цела општина</button><button id="ztown" data-t="ztown">Град</button><button id="on" data-t="on">Прикажи све</button><button id="off" data-t="off">Сакриј све</button></div>
 <div id="list"></div>
@@ -82,7 +103,8 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:bala
 <p class="note" data-t="n3">Сиве куће немају адресу на OpenStreetMap-у, или их одлука не наводи. Број кућа је број адреса, а не бирача.</p>
 </section>
 <section id="box" data-a="map"><div id="map"></div><div id="load" data-t="load">Учитавање мапе…</div>
-<div id="info" hidden aria-live="polite"><i class="no" style="font-style:normal"></i><div><b></b><span></span><a target="_blank" rel="noopener" data-t="osm">Отвори на OpenStreetMap-у</a></div><button id="x" data-a="close">×</button></div></section>
+<div id="drop" role="status" hidden><span id="dropt"></span><button id="dropx" data-t="cancel">Откажи</button></div>
+<div id="info" hidden aria-live="polite"><i class="no" style="font-style:normal"></i><div><b></b><span></span><a target="_blank" rel="noopener" data-t="osm">Отвори на OpenStreetMap-у</a><div class="act" id="act"></div></div><button id="x" data-a="close">×</button></div></section>
 </main>
 <script src="assets/leaflet.js"></script>
 <script src="map-data.js"></script>
@@ -103,6 +125,9 @@ const TX={sr:{title:'Бирачка места у Књажевцу – мапа'
  n2:'Границе села су преузете са OpenStreetMap-а. У граду, Трговишту и Васиљу, који су подељени на више бирачких места, обојена подручја су процена направљена око кућа.',
  n3:'Сиве куће немају адресу на OpenStreetMap-у, или их одлука не наводи. Број кућа је број адреса, а не бирача.',
  town:'Град, бирачка места 1–20',vils:'Села, бирачка места 21–65',st:k=>'Бирачко место '+k,tip:o=>'бирачко место '+span(o),nums:r=>'бројеви '+r,onmap:c=>c+' '+pl(c,'кућни број','кућна броја','кућних бројева')+' на мапи',
+ visits:'Кућне посете',vhint:'Потражите адресу или кликните на кућу, па изаберите „Додај за посету”.',many:'Унеси више адреса',drop:'Постави пин ручно',addAll:'Додај',cancel:'Откажи',vfit:'Прикажи посете',copy:'Копирај листу',copied:'Копирано',vclear:'Уклони све пинове',sure:'Уклонити све пинове и адресе са листе? То не може да се врати.',yes:'Да, уклони све',
+ vpriv:'Листа се чува у овом прегледачу и биће ту када поново отворите мапу. Други посетиоци сајта је не виде.',nosave:'Овај прегледач не чува податке. Листа ће нестати када затворите страницу.',manyPh:'Једна адреса у реду, на пример:\nПрвомајска 42\nТимочка 5, Минићево',
+ vaddOne:'Додај за посету',vrem:'Уклони са листе',vdone:'Посећено',vundo:'Није посећено',nav:'Навигација',note:'Напомена, нпр. спрат или време',addr:'Адреса',dropMsg:a=>'Кликните на мапу где се налази'+(a?': '+a:' адреса'),noHouse:'Тај број није пронађен на мапи.',noStr:'Улица није пронађена на мапи.',needNo:'Недостаје кућни број.',which:'Ова адреса постоји у више места. Изаберите:',skip:'Прескочи',place:'Постави на мапи',unk:'Бирачко место није утврђено',vcount:(d,n)=>`(посећено ${d} од ${n})`,already:'Већ је на листи.',pin:'Пин на мапи',already2:c=>c+' '+pl(c,'адреса је већ била','адресе су већ биле','адреса је већ било')+' на листи.',
  noStreet:'Ове улице нема у одлуци',dep:'Зависи од броја: ',depi:(r,k)=>r+' → бирачко место '+k,house:v=>'Кућа без адресе, '+v,out:'Кућа ван општине',byVil:'нема адресу на OpenStreetMap-у, бирачко место је одређено према селу',notCov:'Није обухваћена одлуком',noAddr:'OpenStreetMap нема улицу и број за ову кућу',noNum:'Одлука не наводи овај број',
  whole:'Цело село. ',split:o=>`Подељено по улицама између бирачких места ${o.length>3?span(o):o.join(' и ')}. Увећајте мапу и кликните на кућу.`,approx:'положај на мапи је приближан',zoomTo:k=>'Увећај бирачко место '+k,showSt:k=>'Прикажи бирачко место '+k+' на мапи',
  strs:n=>n+' '+pl(n,'улица','улице','улица'),hns:n=>n+' '+pl(n,'кућни број','кућна броја','кућних бројева'),nf:'Није пронађено на мапи',none:'Нема резултата на мапи',vil:'село',parts:'подељено на више бирачких места'},
@@ -113,6 +138,9 @@ en:{title:'Knjaževac polling stations map',h1:'Who votes where in Knjaževac',i
  n2:'Village boundaries come from OpenStreetMap. In the town, Trgovište and Vasilj, which are split between stations, the shading is an estimate drawn around the houses.',
  n3:'Grey houses have no address in OpenStreetMap, or are not listed in the decision. House counts are address numbers, not voters.',
  town:'Town, stations 1 to 20',vils:'Villages, stations 21 to 65',st:k=>'Station '+k,tip:o=>(o.length>1?'stations ':'station ')+span(o),nums:r=>'numbers '+r,onmap:c=>c+(c>1?' house numbers':' house number')+' on the map',
+ visits:'Home visits',vhint:'Search for an address or click a house, then choose "Add to visits".',many:'Enter several',drop:'Place pin by hand',addAll:'Add',cancel:'Cancel',vfit:'Show visits',copy:'Copy list',copied:'Copied',vclear:'Remove all pins',sure:'Remove all pins and addresses from the list? This cannot be undone.',yes:'Yes, remove all',
+ vpriv:'The list is saved in this browser and will be here when you open the map again. Other visitors to the site cannot see it.',nosave:'This browser does not store data. The list will be gone when you close the page.',manyPh:'One address per line, for example:\nPrvomajska 42\nTimočka 5, Minićevo',
+ vaddOne:'Add to visits',vrem:'Remove from list',vdone:'Visited',vundo:'Not visited',nav:'Directions',note:'Note, e.g. floor or time',addr:'Address',dropMsg:a=>'Click the map where it is'+(a?': '+a:''),noHouse:'That number was not found on the map.',noStr:'The street was not found on the map.',needNo:'The house number is missing.',which:'This address exists in several places. Choose one:',skip:'Skip',place:'Place on map',unk:'Station not determined',vcount:(d,n)=>`(${d} of ${n} visited)`,already:'Already on the list.',pin:'Pin on the map',already2:c=>c+(c>1?' addresses were':' address was')+' already on the list.',
  noStreet:'This street is not in the decision',dep:'Depends on the number: ',depi:(r,k)=>r+' → station '+k,house:v=>'House in '+v,out:'House outside the municipality',byVil:'no address in OpenStreetMap, station taken from the village',notCov:'Not covered by the decision',noAddr:'OpenStreetMap has no street or number for it',noNum:'The decision does not list this number',
  whole:'The whole village. ',split:o=>`Split by street between stations ${o.length>3?o[0]+' to '+o[o.length-1]:o.join(' and ')}. Zoom in and click a house.`,approx:'pin position is approximate',zoomTo:k=>'Zoom to station '+k,showSt:k=>'Show station '+k+' on the map',
  strs:n=>n+(n>1?' streets':' street'),hns:n=>n+' house numbers',nf:'Not found on the map',none:'Nothing on the map with that name',vil:'village',parts:'split between stations'}};
@@ -210,7 +238,7 @@ const drawPins=()=>{pins.clearLayers();const g={};K.forEach(k=>(g[ST[k].addr]=g[
 const zc=()=>{const z=map.getZoom();$('map').classList.toggle('far',z<14);$('map').classList.toggle('names',z>=16)};map.on('zoomend',zc);zc();
 // ---- select ----
 let mark=L.layerGroup().addTo(map),cur=null;
-const info=(st,title,sub,ll,z)=>{const i=$('info'),n=i.querySelector('.no'),one=st.length===1;n.className='no '+(one?'c'+ST[st[0]].c:'none');n.textContent=st.length?(st.length>3?st[0]+'–'+st[st.length-1]:st.join(' ')):'–';n.style.fontSize=one||!st.length?'':'15px';n.style.textAlign='center';i.querySelector('b').textContent=title;i.querySelector('span').textContent=sub;i.querySelector('a').href=`https://www.openstreetmap.org/?mlat=${ll.lat.toFixed(5)}&mlon=${ll.lng.toFixed(5)}#map=${z}/${ll.lat.toFixed(5)}/${ll.lng.toFixed(5)}`;i.hidden=false};
+const info=(st,title,sub,ll,z)=>{$('act').replaceChildren();const i=$('info'),n=i.querySelector('.no'),one=st.length===1;n.className='no '+(one?'c'+ST[st[0]].c:'none');n.textContent=st.length?(st.length>3?st[0]+'–'+st[st.length-1]:st.join(' ')):'–';n.style.fontSize=one||!st.length?'':'15px';n.style.textAlign='center';i.querySelector('b').textContent=title;i.querySelector('span').textContent=sub;i.querySelector('a').href=`https://www.openstreetmap.org/?mlat=${ll.lat.toFixed(5)}&mlon=${ll.lng.toFixed(5)}#map=${z}/${ll.lat.toFixed(5)}/${ll.lng.toFixed(5)}`;i.hidden=false};
 const where=st=>`${t_('st',st)}: ${nm(ST[st].name)}, ${nm(ST[st].addr)}`;
 const rng=(s,st)=>{for(const[p,l]of ST[st].parts)if(p===s.p)for(const[n,r]of l)if(n===s.n)return r||'';return''};
 const plc=p=>p<0?'':nm(PLC[p].n);
@@ -226,7 +254,7 @@ const pick=(s,fly,st)=>{clear();cur={s,st};const ok=f=>!st||f.st===st,ws=s.ways.
  info(t,nm(s.n)+(s.p<0?'':', '+plc(s.p)),!t.length?t_('noStreet'):t.length===1?where(t[0])+(rng(s,t[0])?' · '+t_('nums',rng(s,t[0])):'')+n:t_('dep')+t.map(x=>t_('depi',rng(s,x),x)).join('; '),b.getCenter(),16);onBtn(st,s.p+'|'+s.n)};
 const pickHouse=(h,fly)=>{clear();cur={h};const m=mid(h.bb),ll=LL(m[0],m[1]);if(h.pt)L.circleMarker(ll,{radius:12,color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark);else L.polygon(line(h.g),{color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark);
  if(fly)map.setView(ll,18);const v=plc(h.p);
- info(h.st?[h.st]:[],h.n?nm(h.n)+' '+nm(h.h)+(v?', '+v:''):v?t_('house',v):t_('out'),h.st?where(h.st)+(h.n?'':' · '+t_('byVil')):h.p<0?t_('notCov'):!h.n?t_('noAddr'):h.s.sts.length?t_('noNum'):t_('noStreet'),ll,19)};
+ info(h.st?[h.st]:[],h.n?nm(h.n)+' '+nm(h.h)+(v?', '+v:''):v?t_('house',v):t_('out'),h.st?where(h.st)+(h.n?'':' · '+t_('byVil')):h.p<0?t_('notCov'):!h.n?t_('noAddr'):h.s.sts.length?t_('noNum'):t_('noStreet'),ll,19);const x=vof(h);act(x?['vrem',()=>vdel(x)]:['vaddOne',()=>{vhouse(h);drawVis();pickHouse(h)},'main'])};
 const pickPlace=(p,fly)=>{clear();cur={v:p};const v=PLC[p],fs=v.st.length>1?BD.filter(f=>f.p===p):v.A.map(a=>({g:a.rs[0].g,bb:a.bb}));fs.forEach(f=>L.polygon(line(f.g),{color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark));
  if(fly)map.fitBounds(bnd(fs),{padding:[20,20]});const o=v.st;info(o,nm(v.n),o.length===1?t_('whole')+where(o[0]):t_('split',o),L.latLng(v.at),14);onBtn(0,'v'+p)};
 const pickSt=(k,fly)=>{clear();cur={k};if(fly){const b=bnd(AR.filter(a=>a.st===k));b.extend(ST[k].at);map.fitBounds(b,{padding:[20,20]})}
@@ -238,10 +266,61 @@ const hit=ll=>{const p=map.project(ll,0),z=map.getZoom(),k=2**z;
  if(r)return r;if(z>=14)for(const f of R){if(!f.n||f.p<0)continue;const b=f.bb;if(p.x<b[0]-best||p.x>b[2]+best||p.y<b[1]-best||p.y>b[3]+best)continue;const g=f.g;for(let i=2;i<g.length;i+=2){const dx=g[i]-g[i-2],dy=g[i+1]-g[i-1],t=Math.max(0,Math.min(1,((p.x-g[i-2])*dx+(p.y-g[i-1])*dy)/((dx*dx+dy*dy)||1))),d=Math.hypot(g[i-2]+t*dx-p.x,g[i-1]+t*dy-p.y);if(d<best){best=d;r={s:f.s}}}}
  if(r)return r;for(const f of BD)if(f.p>=0&&inBB(f.bb,p)&&inPoly(f.g,p))return{v:f.p};
  for(const a of AR)if(PLC[a.p].st.length===1&&inBB(a.bb,p)&&inPoly(a.rs[0].g,p))return{v:a.p};return null};
-map.on('click',e=>{const r=hit(e.latlng);if(!r)clear();else if(r.h)pickHouse(r.h);else if(r.s)pick(r.s);else pickPlace(r.v)});
+map.on('click',e=>{if(placing)return drop(e.latlng);const r=hit(e.latlng);if(!r)clear();else if(r.h)pickHouse(r.h);else if(r.s)pick(r.s);else pickPlace(r.v)});
 const tip=L.tooltip({className:'tip',direction:'top',offset:[0,-8]});let raf=0;
-if(matchMedia('(hover:hover)').matches){map.on('mousemove',e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=hit(e.latlng);$('map').style.cursor=r?'pointer':'';if(!r||(r.h&&!r.h.n))return tip.remove();const st=r.h?(r.h.st?[r.h.st]:[]):r.s?r.s.sts:PLC[r.v].st;tip.setLatLng(e.latlng).setContent(el('span','',(r.h?nm(r.h.n)+' '+nm(r.h.h):r.s?nm(r.s.n):plc(r.v))+(st.length?' · '+t_('tip',st):''))).addTo(map)})});map.on('mouseout',()=>tip.remove())}
+if(matchMedia('(hover:hover)').matches){map.on('mousemove',e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=hit(e.latlng);$('map').style.cursor=r?'pointer':'';if(placing||(e.originalEvent.target.closest&&e.originalEvent.target.closest('.vp')))return tip.remove();if(!r||(r.h&&!r.h.n))return tip.remove();const st=r.h?(r.h.st?[r.h.st]:[]):r.s?r.s.sts:PLC[r.v].st;tip.setLatLng(e.latlng).setContent(el('span','',(r.h?nm(r.h.n)+' '+nm(r.h.h):r.s?nm(r.s.n):plc(r.v))+(st.length?' · '+t_('tip',st):''))).addTo(map)})});map.on('mouseout',()=>tip.remove())}
 $('x').onclick=clear;
+// ---- home visits: kept in this browser only (localStorage), never sent anywhere ----
+let V=[],miss=[],placing=null,kept=true;const vpins=L.layerGroup().addTo(map);
+const vsave=()=>{try{localStorage.setItem('kucne-posete',JSON.stringify(V));kept=true}catch(_){kept=false}const p=$('vpriv');p.dataset.t=kept?'vpriv':'nosave';p.textContent=t_(p.dataset.t)};
+const vload=()=>{try{const a=JSON.parse(localStorage.getItem('kucne-posete')||'[]');if(Array.isArray(a))V=a.filter(v=>v&&Number.isFinite(v.la)&&Number.isFinite(v.lo)&&Number.isInteger(v.k)).map(v=>({...v,st:ST[v.st]?v.st:0}))}catch(_){}};
+const vname=v=>v.n?nm(v.n)+' '+nm(v.h||'')+(v.p?', '+nm(v.p):''):v.t?nm(v.t):t_('pin')+(v.p?', '+nm(v.p):'');
+const hll=h=>{const m=mid(h.bb),l=LL(m[0],m[1]);return[+l.lat.toFixed(6),+l.lng.toFixed(6)]};
+const vof=h=>{const[a,o]=hll(h),p=h.p<0?'':PLC[h.p].n;return V.find(v=>h.n?v.n===h.n&&v.h===h.h&&v.p===p:!v.n&&Math.abs(v.la-a)<2e-6&&Math.abs(v.lo-o)<2e-6)};
+const vpush=o=>{const v={k:V.reduce((a,x)=>Math.max(a,x.k),0)+1,note:'',done:0,...o};V.push(v);return v};
+const vhouse=(h,x)=>{const[la,lo]=hll(h);return vpush({n:h.n,h:h.h,p:h.p<0?'':PLC[h.p].n,la,lo,st:h.st,...x})};
+const at=ll=>{const p=map.project(ll,0),a=AR.find(a=>inBB(a.bb,p)&&inPoly(a.rs[0].g,p)&&!a.rs.slice(1).some(r=>inPoly(r.g,p)));if(a)return{st:a.st,p:PLC[a.p].n};const b=BD.find(f=>f.p>=0&&inBB(f.bb,p)&&inPoly(f.g,p));return{st:0,p:b?PLC[b.p].n:''}};
+const act=(...bs)=>{$('act').replaceChildren(...bs.map(([k,f,c])=>{const b=el(typeof f==='string'?'a':'button',c||'',t_(k));if(typeof f==='string'){b.href=f;b.target='_blank';b.rel='noopener'}else b.onclick=f;return b}))};
+const vdel=v=>{V=V.filter(x=>x!==v);drawVis();if(cur&&cur.x===v)clear();else if(cur&&cur.h)again(cur)};
+const vset=(v,d)=>{v.done=d?1:0;drawVis();if(cur&&cur.x===v)pickVisit(v)};
+const pickVisit=(v,fly)=>{clear();cur={x:v};const ll=L.latLng(v.la,v.lo);L.circleMarker(ll,{radius:16,color:P.ink,weight:4,fill:false,interactive:false}).addTo(mark);if(fly)map.setView(ll,Math.max(17,map.getZoom()));
+ info(v.st?[v.st]:[],vname(v),(v.st?where(v.st):t_('unk'))+(v.note?' · '+v.note:''),ll,19);act([v.done?'vundo':'vdone',()=>vset(v,!v.done),'main'],['nav',`https://www.google.com/maps/dir/?api=1&destination=${v.la},${v.lo}`],['vrem',()=>vdel(v)]);
+ const q=map.latLngToContainerPoint(ll),i=$('info');if(q.x<i.offsetLeft+i.offsetWidth+20&&q.y>i.offsetTop-14)map.panBy([0,q.y-i.offsetTop+40])};
+const vfit=()=>{if(V.length)map.fitBounds(L.latLngBounds(V.map(v=>[v.la,v.lo])),{padding:[60,70],maxZoom:17})};
+const drawVis=()=>{vsave();vpins.clearLayers();const box=$('vlist');box.replaceChildren();$('vn').textContent=V.length?t_('vcount',V.filter(v=>v.done).length,V.length):'';$('vhint').hidden=V.length>0;$('vtools').hidden=!V.length;$('vtext').placeholder=t_('manyPh');$('vtext').setAttribute('aria-label',t_('many'));if(!V.length)$('vsure').hidden=true;
+ for(const v of V){const c=v.done?'#ffffff':'#ffd60a';L.marker([v.la,v.lo],{title:v.k+'. '+vname(v),alt:v.k+'. '+vname(v),riseOnHover:true,zIndexOffset:v.done?2000:4000,icon:L.divIcon({className:'vp',iconSize:[38,48],iconAnchor:[19,46],html:`<div><svg width="38" height="48" viewBox="0 0 38 48"><path d="M19 46C15 37 3 30 3 18.500a16 16 0 1 1 32 0C35 30 23 37 19 46z" fill="${c}" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg><span>${v.done?'✓':+v.k}</span></div>`})}).on('click',()=>{if(!placing)pickVisit(v)}).addTo(vpins)}
+ for(const st of[...new Set(V.map(v=>v.st))].sort((a,b)=>(a||99)-(b||99))){const g=el('div','vg'+(st?' c'+ST[st].c:''));g.append(el('i','no'+(st?'':' none'),st||'–'),el('span','',st?nm(ST[st].name):t_('unk')));box.append(g);
+  for(const v of V.filter(v=>v.st===st)){const d=el('div','vi'+(v.done?' done':'')),n=el('button','num',v.k),c=el('input'),x=el('button','rm','×'),go=()=>{pickVisit(v,true);toMap()};let t;n.onclick=go;n.setAttribute('aria-label',v.k+'. '+vname(v));
+   if(v.n){t=el('button','t',vname(v));t.onclick=go}else{t=el('input','t');t.type='text';t.value=v.t||'';t.placeholder=t_('addr');t.setAttribute('aria-label',t_('addr'));t.id='va'+v.k;t.oninput=()=>{v.t=t.value;vsave()}}
+   c.type='checkbox';c.checked=!!v.done;c.title=t_('vdone');c.setAttribute('aria-label',t_('vdone')+': '+vname(v));c.onchange=()=>vset(v,c.checked);x.title=t_('vrem');x.setAttribute('aria-label',t_('vrem')+': '+vname(v));x.onclick=()=>vdel(v);
+   const o=el('input','nt');o.type='text';o.id='vo'+v.k;o.value=v.note||'';o.placeholder=t_('note');o.setAttribute('aria-label',t_('note'));o.oninput=()=>{v.note=o.value;vsave()};d.append(n,t,c,x,o);box.append(d)}}};
+// One line: "Street 12a/3, Village | note | ✓ | @lat,lon" (only the address is needed)
+const parse=raw=>{const ps=raw.split(/[|\t]/).map(s=>s.trim()),r={line:raw,raw:ps[0].replace(/^\d+[.)]\s+(?=\S+.*\d)(?!(?:јул|jul|авг|avg|сеп|sep|дец|dec|мај|maj|бри|bri|див|div|срп|srp|окт|okt))/i,''),note:'',done:0,opts:[]};
+ for(const q of ps.slice(1)){const m=q.match(/^@(-?\d+\.\d+),\s*(-?\d+\.\d+)$/);if(m)r.ll=[+m[1],+m[2]];else if(q==='✓')r.done=1;else if(q)r.note=r.note?r.note+', '+q:q}
+ r.n0=r.note;const cs=r.raw.split(',').map(s=>s.trim()).filter(Boolean);let place=-1;const rest=[];for(const c of cs){const i=PLC.findIndex(p=>p.key===norm(c.replace(/^\d{5}\s+/,'')));if(i>=0&&(rest.length||cs.length>1))place=i;else rest.push(c)}
+ const a=(rest[0]||'').replace(/\s+(?:бр|br|број|broj)\.?\s*(?=\d)/i,' '),m=a.match(/^(.+?)\s+(\d+)\s*([a-zа-яђјљњћџčćžšđ]?)\s*(?:[\/\-]\s*(\S+))?$/i),q=norm(m?m[1]:a);if(rest.length>1)r.note=[rest.slice(1).join(', '),r.note].filter(Boolean).join(', ');
+ if(m&&m[4])r.note=[(lang==='en'?'apt ':lat?'stan ':'стан ')+m[4],r.note].filter(Boolean).join(', ');
+ let ss=Object.values(streets).filter(s=>s.p>=0&&(place<0||s.p===place)),e=ss.filter(s=>s.key===q);if(!e.length&&q.length>3){e=ss.filter(s=>s.key.startsWith(q)||s.key.endsWith(' '+q));if(new Set(e.map(s=>s.key)).size>1)e=[]}
+ r.ss=e;if(!e.length){r.why='noStr';return r}if(!m){r.why='needNo';return r}
+ const num=norm(m[2]+m[3]),seen=new Set;for(const s of e)for(const h of s.houses)if(norm(h.h).replace(/ /g,'')===num&&!seen.has(s.p)){seen.add(s.p);r.opts.push(h)}
+ if(!r.opts.length)r.why='noHouse';else if(r.opts.length>1){const t=r.opts.find(h=>h.p===HP);if(t)r.opts=[t];else r.why='which'}return r};
+const custom=(r,ll)=>{const w=at(L.latLng(ll)),u=[...new Set((r.ss||[]).flatMap(s=>s.sts))];return vpush({t:r.raw||'',la:+(+ll[0]).toFixed(6),lo:+(+ll[1]).toFixed(6),p:w.p,st:w.st||(u.length===1?u[0]:0),note:r.note||'',done:r.done||0})};
+const drawMiss=(dup)=>{try{localStorage.setItem('kucne-posete-nereseno',JSON.stringify(miss.map(r=>r.line)))}catch(_){}const b=$('vmiss');b.replaceChildren();if(dup)b.append(el('p','',t_('already2',dup)));miss.forEach(r=>{const d=el('div','miss'),bs=el('div','btns');d.append(el('b','',r.raw),el('span','',t_(r.why)));const off=()=>{miss=miss.filter(x=>x!==r);drawMiss()};
+  if(r.why==='which')r.opts.forEach(h=>{const q=el('button','',plc(h.p)+(h.st?' ('+h.st+')':''));q.onclick=()=>{if(!vof(h))vhouse(h,{note:r.note,done:r.done});off();drawVis();vfit()};bs.append(q)});
+  else{const q=el('button','main',t_('place'));q.onclick=()=>{const s=r.ss[0];if(s){const b=bnd(s.ways.concat(s.houses));if(b.isValid())map.fitBounds(b,{padding:[50,60],maxZoom:17})}place({...r,off})};bs.append(q)}
+  const k=el('button','',t_('skip'));k.onclick=off;bs.append(k);d.append(bs);b.append(d)})};
+const addMany=()=>{let dup=0,n=0;miss=[];for(const l of $('vtext').value.split(/\r?\n/)){if(!l.trim())continue;const r=parse(l);if(!r.raw&&!r.ll)continue;
+  if(r.ll){if(V.some(v=>Math.abs(v.la-r.ll[0])<2e-6&&Math.abs(v.lo-r.ll[1])<2e-6))dup++;else{custom({...r,note:r.n0},r.ll);n++}}else if(r.opts.length===1){if(vof(r.opts[0]))dup++;else{vhouse(r.opts[0],{note:r.note,done:r.done});n++}}else miss.push(r)}
+ $('vtext').value='';$('vbox').hidden=true;$('vb').hidden=false;drawMiss(dup);drawVis();if(n){vfit();if(!miss.length)toMap()}};
+const place=r=>{placing=r;$('drop').hidden=false;$('dropt').textContent=t_('dropMsg',r.raw||'');$('map').classList.add('placing');clear();toMap()};
+const unplace=()=>{placing=null;$('drop').hidden=true;$('map').classList.remove('placing')};
+const drop=ll=>{const r=placing;unplace();const v=custom(r,[ll.lat,ll.lng]);if(r.off)r.off();drawVis();pickVisit(v)};
+$('vmany').onclick=()=>{$('vbox').hidden=false;$('vb').hidden=true;$('vtext').focus()};$('vcancel').onclick=()=>{$('vbox').hidden=true;$('vb').hidden=false};$('vadd').onclick=addMany;
+$('vdrop').onclick=()=>place({raw:''});$('dropx').onclick=unplace;$('vfit').onclick=()=>{vfit();toMap()};
+$('vcopy').onclick=()=>{const s=V.map(v=>[v.n?vname(v):(v.t||'').replace(/[|\r\n\t]/g,' '),(v.note||'').replace(/[|\r\n\t]/g,' '),v.done?'✓':'',v.n?'':`@${v.la},${v.lo}`].filter((x,i)=>!i||x).join(' | ')).join('\n'),b=$('vcopy'),ok=()=>{b.textContent=t_('copied');setTimeout(()=>b.textContent=t_('copy'),1800)},no=()=>{$('vmany').onclick();$('vtext').value=s;$('vtext').select()};try{navigator.clipboard.writeText(s).then(ok,no)}catch(_){no()}};
+$('vclear').onclick=()=>{$('vsure').hidden=false;$('vtools').hidden=true};$('vno').onclick=()=>{$('vsure').hidden=true;$('vtools').hidden=false};$('vyes').onclick=()=>{V=[];miss=[];$('vsure').hidden=true;if(cur&&cur.x)clear();drawMiss();drawVis();if(cur)again(cur)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)unplace()});
+addEventListener('storage',e=>{if(e.key==='kucne-posete'){vload();drawVis()}});
 // ---- side list ----
 const opened=new Set;
 const open=(k,scroll)=>{opened.add(k);const d=$('st'+k);if(!d)return;d.querySelector('.ls').hidden=false;d.querySelector('[aria-expanded]').setAttribute('aria-expanded','true');if(scroll&&innerWidth>760)d.scrollIntoView({block:'nearest'})};
@@ -275,23 +354,25 @@ const find=()=>{const v=norm($('q').value),box=$('hits');box.replaceChildren();h
  hits.forEach((r,i)=>{const st=r.k?[r.k]:r.h?(r.h.st?[r.h.st]:[]):r.s?r.s.sts:PLC[r.v].st,b=el('button',i?'':'on'),n=el('i','no '+(st.length===1?'c'+ST[st[0]].c:'none'),st.length===1?st[0]:st.length?'…':'–'),t=el('span','',r.k?nm(ST[r.k].name):r.h?nm(r.h.n)+' '+nm(r.h.h):r.s?nm(r.s.n):nm(PLC[r.v].n));n.style.fontStyle='normal';
   t.append(el('small','',r.k?nm(ST[r.k].addr):r.v!=null?(st.length===1?t_('vil'):t_('parts')):plc((r.h||r.s).p)));b.append(n,t);b.onclick=()=>go(r);box.append(b)})};
 const go=r=>{if(!r)return;$('hits').replaceChildren();$('q').blur();r.k?pickSt(r.k,true):r.h?pickHouse(r.h,true):r.s?pick(r.s,true):pickPlace(r.v,true);toMap()};
-const again=c=>{if(!c)return;c.k?pickSt(c.k):c.h?pickHouse(c.h):c.s?pick(c.s,false,c.st):pickPlace(c.v)};
+const again=c=>{if(!c)return;if(c.x)return pickVisit(c.x);c.k?pickSt(c.k):c.h?pickHouse(c.h):c.s?pick(c.s,false,c.st):pickPlace(c.v)};
 $('q').oninput=find;$('q').onfocus=find;
 $('q').onkeydown=e=>{if(e.key==='Enter')go(hits[sel]);else if(e.key==='Escape')$('hits').replaceChildren();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!hits.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;[...$('hits').children].forEach((b,i)=>b.classList.toggle('on',i===sel));$('hits').children[sel].scrollIntoView({block:'nearest'})}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))$('hits').replaceChildren()});
-$('area').onchange=e=>{areas=e.target.checked;redraw()};
+$('area').onchange=e=>{areas=e.target.checked;try{localStorage.setItem('oboji-podrucja',areas?'1':'0')}catch(_){}redraw()};
+try{areas=localStorage.getItem('oboji-podrucja')!=='0'}catch(_){}
+$('area').checked=areas;
 const words=()=>{lat=lang!=='sr';document.documentElement.lang=lang;document.title=t_('title');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t_(e.dataset.t));document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',t_(e.dataset.a)));
  $('q').placeholder=t_('ph');$('q').setAttribute('aria-label',t_('find'));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
  [['in','zin'],['out','zout']].forEach(([c,k])=>{const a=document.querySelector('.leaflet-control-zoom-'+c);a.title=t_(k);a.setAttribute('aria-label',t_(k))});
  if(attr)map.attributionControl.removeAttribution(attr);attr='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> '+t_('by');map.attributionControl.addAttribution(attr)};
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.lang=lang}catch(_){}
- const c=cur;words();$('hits').replaceChildren();drawList();drawPins();redraw();again(c)});
+ const c=cur;words();$('hits').replaceChildren();drawList();drawPins();drawVis();drawMiss();if(placing)$('dropt').textContent=t_('dropMsg',placing.raw||'');redraw();again(c)});
 const theme=()=>{redraw();again(cur)};
 mq.addEventListener('change',theme);const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{if(['sr','sr-Latn','en'].includes(localStorage.lang))lang=localStorage.lang}catch(_){}
 words();
 (async()=>{try{if(!window.MAP_DATA)throw Error('map-data.js missing');load(window.MAP_DATA);window.MAP_DATA=null;HP=PLC.findIndex(p=>p.n==='Књажевац');await Promise.race([Promise.all(['500 13px Onest','600 13px Onest'].map(f=>document.fonts.load(f,'Ћа a'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
- drawList();drawPins();P=pal();$('map').style.background=P.bg;tiles=new Tiles({minZoom:9,maxZoom:19,keepBuffer:3}).addTo(map);$('load').remove()}catch(e){$('load').textContent=t_('fail');console.error(e)}})();
+ vload();try{miss=JSON.parse(localStorage.getItem('kucne-posete-nereseno')||'[]').map(parse).filter(r=>r.why)}catch(_){miss=[]}drawVis();drawMiss();drawList();drawPins();P=pal();$('map').style.background=P.bg;tiles=new Tiles({minZoom:9,maxZoom:19,keepBuffer:3}).addTo(map);$('load').remove()}catch(e){$('load').textContent=t_('fail');console.error(e)}})();
 }
 </script>
 </body>

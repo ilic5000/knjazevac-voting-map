@@ -11,6 +11,7 @@ An interactive map showing which streets, houses and villages in the municipalit
 - Search for a street and number, a village or a station number, in Cyrillic or Latin
 - Click any house, street or village to see its polling station
 - Show or hide individual stations
+- Home visits: add addresses to a list and see them as yellow pins. The list is kept only in the user's own browser, never in the site or this repository
 - Switch between Serbian Cyrillic (the default), Serbian Latin and English
 
 ## Screenshots
